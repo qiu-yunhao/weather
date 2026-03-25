@@ -1,0 +1,89 @@
+package com.example.weatherapp.data.local
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class PreferencesManager @Inject constructor(
+    private val dataStore: DataStore<Preferences>
+) {
+    companion object {
+        private val TEMPERATURE_UNIT = stringPreferencesKey("temperature_unit")
+        private val UPDATE_FREQUENCY = intPreferencesKey("update_frequency")
+        private val THEME_MODE = stringPreferencesKey("theme_mode")
+        private val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
+        private val CURRENT_CITY_ID = stringPreferencesKey("current_city_id")
+    }
+    
+    // Temperature unit: "celsius" or "fahrenheit"
+    val temperatureUnit: Flow<String> = dataStore.data
+        .map { preferences ->
+            preferences[TEMPERATURE_UNIT] ?: "celsius"
+        }
+    
+    suspend fun setTemperatureUnit(unit: String) {
+        dataStore.edit { preferences ->
+            preferences[TEMPERATURE_UNIT] = unit
+        }
+    }
+    
+    // Update frequency in minutes: 30, 60, 180 (3 hours), 0 for manual
+    val updateFrequency: Flow<Int> = dataStore.data
+        .map { preferences ->
+            preferences[UPDATE_FREQUENCY] ?: 60
+        }
+    
+    suspend fun setUpdateFrequency(minutes: Int) {
+        dataStore.edit { preferences ->
+            preferences[UPDATE_FREQUENCY] = minutes
+        }
+    }
+    
+    // Theme mode: "light", "dark", or "auto"
+    val themeMode: Flow<String> = dataStore.data
+        .map { preferences ->
+            preferences[THEME_MODE] ?: "auto"
+        }
+    
+    suspend fun setThemeMode(mode: String) {
+        dataStore.edit { preferences ->
+            preferences[THEME_MODE] = mode
+        }
+    }
+    
+    // Notifications enabled
+    val notificationsEnabled: Flow<Boolean> = dataStore.data
+        .map { preferences ->
+            preferences[NOTIFICATIONS_ENABLED] ?: true
+        }
+    
+    suspend fun setNotificationsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[NOTIFICATIONS_ENABLED] = enabled
+        }
+    }
+    
+    // Current selected city ID
+    val currentCityId: Flow<String?> = dataStore.data
+        .map { preferences ->
+            preferences[CURRENT_CITY_ID]
+        }
+    
+    suspend fun setCurrentCityId(cityId: String?) {
+        dataStore.edit { preferences ->
+            if (cityId != null) {
+                preferences[CURRENT_CITY_ID] = cityId
+            } else {
+                preferences.remove(CURRENT_CITY_ID)
+            }
+        }
+    }
+}
