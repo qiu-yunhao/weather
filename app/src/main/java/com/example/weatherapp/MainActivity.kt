@@ -6,6 +6,8 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,10 +18,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import com.example.weatherapp.data.Result
+import com.example.weatherapp.data.local.PreferencesManager
 import com.example.weatherapp.data.location.GeoService
 import com.example.weatherapp.data.location.LocationService
 import com.example.weatherapp.domain.repository.CityRepository
 import com.example.weatherapp.presentation.WeatherApp
+import com.example.weatherapp.presentation.theme.ThemeMode
+import com.example.weatherapp.presentation.theme.ThemeStyle
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -38,6 +43,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var geoService: GeoService
+
+    @Inject
+    lateinit var preferencesManager: PreferencesManager
 
     private val locationPermissionRequest = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -62,7 +70,13 @@ class MainActivity : AppCompatActivity() {
         checkLocationPermission()
 
         setContent {
-            WeatherAppTheme {
+            val themeMode by preferencesManager.themeMode.collectAsState(initial = ThemeMode.System)
+            val themeStyle by preferencesManager.themeStyle.collectAsState(initial = ThemeStyle.Default)
+
+            WeatherAppTheme(
+                themeMode = themeMode,
+                themeStyle = themeStyle
+            ) {
                 Surface(
                     modifier = Modifier
                         .fillMaxSize()

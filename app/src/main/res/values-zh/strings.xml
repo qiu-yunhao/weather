@@ -133,4 +133,12 @@
     <string name="wind_direction_sw">西南</string>
     <string name="wind_direction_w">西</string>
     <string name="wind_direction_nw">西北</string>
+    <string name="settings_theme_title">四季主题</string>
+    <string name="settings_theme_description">可以保持默认风格，也可以按时令或手动切换春夏秋冬主题。</string>
+    <string name="settings_theme_style_default">默认</string>
+    <string name="settings_theme_style_auto">自动时令</string>
+    <string name="settings_theme_style_spring">春</string>
+    <string name="settings_theme_style_summer">夏</string>
+    <string name="settings_theme_style_autumn">秋</string>
+    <string name="settings_theme_style_winter">冬</string>
 </resources>

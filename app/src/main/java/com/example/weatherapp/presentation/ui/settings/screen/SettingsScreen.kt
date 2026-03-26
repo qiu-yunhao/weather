@@ -3,9 +3,11 @@ package com.example.weatherapp.presentation.ui.settings.screen
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Thermostat
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +49,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatherapp.R
 import com.example.weatherapp.presentation.localization.AppLanguage
+import com.example.weatherapp.presentation.theme.ThemeStyle
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
 import com.example.weatherapp.presentation.ui.settings.viewmodel.SettingsUiState
 import com.example.weatherapp.presentation.ui.settings.viewmodel.SettingsViewModel
@@ -66,6 +70,7 @@ fun SettingsScreen(
             modifier = Modifier.padding(paddingValues),
             uiState = uiState,
             onDarkModeChange = viewModel::setDarkModeEnabled,
+            onThemeStyleSelected = viewModel::setThemeStyle,
             onTemperatureUnitChange = viewModel::setTemperatureUnit,
             onNotificationsChange = viewModel::setNotificationsEnabled,
             onAutoRefreshChange = viewModel::setAutoRefreshEnabled,
@@ -115,6 +120,7 @@ private fun SettingsHeader(onNavigateBack: () -> Unit) {
 private fun SettingsContent(
     uiState: SettingsUiState,
     onDarkModeChange: (Boolean) -> Unit,
+    onThemeStyleSelected: (ThemeStyle) -> Unit,
     onTemperatureUnitChange: (Boolean) -> Unit,
     onNotificationsChange: (Boolean) -> Unit,
     onAutoRefreshChange: (Boolean) -> Unit,
@@ -179,6 +185,11 @@ private fun SettingsContent(
         LanguageSettingCard(
             selectedLanguage = uiState.language,
             onLanguageSelected = onLanguageSelected
+        )
+
+        ThemeSettingCard(
+            selectedThemeStyle = uiState.themeStyle,
+            onThemeStyleSelected = onThemeStyleSelected
         )
 
         RelaxedSettingCard(
@@ -253,6 +264,78 @@ private fun SettingsContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ThemeSettingCard(
+    selectedThemeStyle: ThemeStyle,
+    onThemeStyleSelected: (ThemeStyle) -> Unit
+) {
+    val themeOptions = listOf(
+        ThemeStyle.Default to stringResource(R.string.settings_theme_style_default),
+        ThemeStyle.SeasonalAuto to stringResource(R.string.settings_theme_style_auto),
+        ThemeStyle.Spring to stringResource(R.string.settings_theme_style_spring),
+        ThemeStyle.Summer to stringResource(R.string.settings_theme_style_summer),
+        ThemeStyle.Autumn to stringResource(R.string.settings_theme_style_autumn),
+        ThemeStyle.Winter to stringResource(R.string.settings_theme_style_winter)
+    )
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.60f),
+        tonalElevation = 0.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.WbSunny,
+                        contentDescription = stringResource(R.string.settings_theme_title),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_theme_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_theme_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                themeOptions.forEach { (style, label) ->
+                    ThemeOptionChip(
+                        label = label,
+                        selected = selectedThemeStyle == style,
+                        onClick = { onThemeStyleSelected(style) }
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun LanguageSettingCard(
     selectedLanguage: AppLanguage,
@@ -312,6 +395,30 @@ private fun LanguageSettingCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ThemeOptionChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+        } else {
+            MaterialTheme.colorScheme.surface.copy(alpha = 0.54f)
+        },
+        modifier = Modifier.clickable(onClick = onClick)
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -422,6 +529,7 @@ private fun SettingsScreenPreview() {
                 modifier = Modifier.padding(paddingValues),
                 uiState = SettingsUiState(),
                 onDarkModeChange = {},
+                onThemeStyleSelected = {},
                 onTemperatureUnitChange = {},
                 onNotificationsChange = {},
                 onAutoRefreshChange = {},

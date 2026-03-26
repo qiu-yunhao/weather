@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.example.weatherapp.presentation.theme.ThemeMode
+import com.example.weatherapp.presentation.theme.ThemeStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -19,6 +21,7 @@ class PreferencesManager @Inject constructor(
         private val TEMPERATURE_UNIT = stringPreferencesKey("temperature_unit")
         private val UPDATE_FREQUENCY = intPreferencesKey("update_frequency")
         private val THEME_MODE = stringPreferencesKey("theme_mode")
+        private val THEME_STYLE = stringPreferencesKey("theme_style")
         private val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         private val CURRENT_CITY_ID = stringPreferencesKey("current_city_id")
         private val APP_LANGUAGE = stringPreferencesKey("app_language")
@@ -48,18 +51,28 @@ class PreferencesManager @Inject constructor(
         }
     }
     
-    // Theme mode: "light", "dark", or "auto"
-    val themeMode: Flow<String> = dataStore.data
+    val themeMode: Flow<ThemeMode> = dataStore.data
         .map { preferences ->
-            preferences[THEME_MODE] ?: "auto"
+            ThemeMode.fromStorageValue(preferences[THEME_MODE])
         }
-    
-    suspend fun setThemeMode(mode: String) {
+
+    suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { preferences ->
-            preferences[THEME_MODE] = mode
+            preferences[THEME_MODE] = mode.storageValue
         }
     }
-    
+
+    val themeStyle: Flow<ThemeStyle> = dataStore.data
+        .map { preferences ->
+            ThemeStyle.fromStorageValue(preferences[THEME_STYLE])
+        }
+
+    suspend fun setThemeStyle(style: ThemeStyle) {
+        dataStore.edit { preferences ->
+            preferences[THEME_STYLE] = style.storageValue
+        }
+    }
+
     // Notifications enabled
     val notificationsEnabled: Flow<Boolean> = dataStore.data
         .map { preferences ->

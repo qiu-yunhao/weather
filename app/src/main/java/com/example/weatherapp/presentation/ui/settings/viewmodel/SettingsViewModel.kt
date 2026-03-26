@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.weatherapp.data.local.PreferencesManager
 import com.example.weatherapp.domain.repository.CityRepository
 import com.example.weatherapp.presentation.localization.AppLanguage
+import com.example.weatherapp.presentation.theme.ThemeMode
+import com.example.weatherapp.presentation.theme.ThemeStyle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,6 +17,7 @@ import kotlinx.coroutines.launch
 
 data class SettingsUiState(
     val darkModeEnabled: Boolean = false,
+    val themeStyle: ThemeStyle = ThemeStyle.Default,
     val celsiusEnabled: Boolean = true,
     val notificationsEnabled: Boolean = true,
     val autoRefreshEnabled: Boolean = true,
@@ -27,18 +30,40 @@ class SettingsViewModel @Inject constructor(
     private val cityRepository: CityRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<SettingsUiState> = combine(
+    private data class ThemePreferenceSnapshot(
+        val themeMode: ThemeMode,
+        val themeStyle: ThemeStyle,
+        val temperatureUnit: String,
+        val notificationsEnabled: Boolean,
+        val updateFrequency: Int
+    )
+
+    private val preferenceSnapshot = combine(
         preferencesManager.themeMode,
+        preferencesManager.themeStyle,
         preferencesManager.temperatureUnit,
         preferencesManager.notificationsEnabled,
-        preferencesManager.updateFrequency,
-        preferencesManager.appLanguage
-    ) { themeMode, temperatureUnit, notificationsEnabled, updateFrequency, language ->
-        SettingsUiState(
-            darkModeEnabled = themeMode == "dark",
-            celsiusEnabled = temperatureUnit == "celsius",
+        preferencesManager.updateFrequency
+    ) { themeMode, themeStyle, temperatureUnit, notificationsEnabled, updateFrequency ->
+        ThemePreferenceSnapshot(
+            themeMode = themeMode,
+            themeStyle = themeStyle,
+            temperatureUnit = temperatureUnit,
             notificationsEnabled = notificationsEnabled,
-            autoRefreshEnabled = updateFrequency > 0,
+            updateFrequency = updateFrequency
+        )
+    }
+
+    val uiState: StateFlow<SettingsUiState> = combine(
+        preferenceSnapshot,
+        preferencesManager.appLanguage
+    ) { snapshot, language ->
+        SettingsUiState(
+            darkModeEnabled = snapshot.themeMode == ThemeMode.Dark,
+            themeStyle = snapshot.themeStyle,
+            celsiusEnabled = snapshot.temperatureUnit == "celsius",
+            notificationsEnabled = snapshot.notificationsEnabled,
+            autoRefreshEnabled = snapshot.updateFrequency > 0,
             language = AppLanguage.fromCode(language)
         )
     }.stateIn(
@@ -49,7 +74,13 @@ class SettingsViewModel @Inject constructor(
 
     fun setDarkModeEnabled(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesManager.setThemeMode(if (enabled) "dark" else "light")
+            preferencesManager.setThemeMode(if (enabled) ThemeMode.Dark else ThemeMode.Light)
+        }
+    }
+
+    fun setThemeStyle(style: ThemeStyle) {
+        viewModelScope.launch {
+            preferencesManager.setThemeStyle(style)
         }
     }
 
