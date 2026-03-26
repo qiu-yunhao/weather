@@ -1,195 +1,432 @@
 package com.example.weatherapp.presentation.ui.settings.screen
 
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Thermostat
-import androidx.compose.material3.Card
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.os.LocaleListCompat
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.weatherapp.R
+import com.example.weatherapp.presentation.localization.AppLanguage
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
+import com.example.weatherapp.presentation.ui.settings.viewmodel.SettingsUiState
+import com.example.weatherapp.presentation.ui.settings.viewmodel.SettingsViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    viewModel: SettingsViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit = {}
 ) {
-    val darkModeEnabled = remember { mutableStateOf(false) }
-    val celsiusEnabled = remember { mutableStateOf(true) }
-    val notificationsEnabled = remember { mutableStateOf(true) }
-    val autoRefreshEnabled = remember { mutableStateOf(true) }
-    
+    val uiState by viewModel.uiState.collectAsState()
+
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("设置") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.Filled.ArrowBack,
-                            contentDescription = "返回"
-                        )
-                    }
-                }
+        topBar = { SettingsHeader(onNavigateBack = onNavigateBack) },
+        containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
+    ) { paddingValues ->
+        SettingsContent(
+            modifier = Modifier.padding(paddingValues),
+            uiState = uiState,
+            onDarkModeChange = viewModel::setDarkModeEnabled,
+            onTemperatureUnitChange = viewModel::setTemperatureUnit,
+            onNotificationsChange = viewModel::setNotificationsEnabled,
+            onAutoRefreshChange = viewModel::setAutoRefreshEnabled,
+            onLanguageSelected = { language ->
+                viewModel.setLanguage(language)
+                AppCompatDelegate.setApplicationLocales(
+                    LocaleListCompat.forLanguageTags(language.languageTag)
+                )
+            }
+        )
+    }
+}
+
+@Composable
+private fun SettingsHeader(onNavigateBack: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.48f),
+        tonalElevation = 0.dp
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 2.dp)
+        ) {
+            IconButton(
+                onClick = onNavigateBack,
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.back)
+                )
+            }
+            Text(
+                text = stringResource(R.string.settings_title),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.align(Alignment.Center)
             )
         }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
+    }
+}
+
+@Composable
+private fun SettingsContent(
+    uiState: SettingsUiState,
+    onDarkModeChange: (Boolean) -> Unit,
+    onTemperatureUnitChange: (Boolean) -> Unit,
+    onNotificationsChange: (Boolean) -> Unit,
+    onAutoRefreshChange: (Boolean) -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val background = Brush.verticalGradient(
+        colors = listOf(
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.68f),
+            MaterialTheme.colorScheme.background,
+            MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.28f)
+        )
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(background)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(32.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.62f),
+            tonalElevation = 0.dp
         ) {
-            // 主题设置
-            SettingItem(
-                title = "深色模式",
-                description = "启用深色主题",
-                icon = Icons.Filled.DarkMode,
-                checked = darkModeEnabled.value,
-                onCheckedChange = { darkModeEnabled.value = it }
-            )
-            
-            // 温度单位
-            SettingItem(
-                title = "温度单位",
-                description = if (celsiusEnabled.value) "摄氏度 (°C)" else "华氏度 (°F)",
-                icon = Icons.Filled.Thermostat,
-                checked = celsiusEnabled.value,
-                onCheckedChange = { celsiusEnabled.value = it }
-            )
-            
-            // 通知设置
-            SettingItem(
-                title = "天气预警通知",
-                description = "接收极端天气预警",
-                icon = Icons.Filled.Notifications,
-                checked = notificationsEnabled.value,
-                onCheckedChange = { notificationsEnabled.value = it }
-            )
-            
-            // 自动更新
-            SettingItem(
-                title = "自动更新",
-                description = "定期自动更新天气数据",
-                icon = Icons.Filled.Refresh,
-                checked = autoRefreshEnabled.value,
-                onCheckedChange = { autoRefreshEnabled.value = it }
-            )
-            
-            // 应用信息
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp)
+            Column(
+                modifier = Modifier.padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        text = "应用信息",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary
+                Text(
+                    text = stringResource(R.string.settings_hero_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.settings_hero_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AmbientBadge(
+                        label = if (uiState.celsiusEnabled) {
+                            stringResource(R.string.language_badge_celsius)
+                        } else {
+                            stringResource(R.string.language_badge_fahrenheit)
+                        }
                     )
-                    
-                    Text(
-                        text = "天气 v1.0.0",
-                        modifier = Modifier.padding(top = 8.dp),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    
-                    Text(
-                        text = "基于和风天气API",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
-                    
-                    Text(
-                        text = "所有数据本地存储，保护用户隐私",
-                        modifier = Modifier.padding(top = 8.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    AmbientBadge(
+                        label = if (uiState.language == AppLanguage.Chinese) {
+                            stringResource(R.string.language_option_zh)
+                        } else {
+                            stringResource(R.string.language_option_en)
+                        }
                     )
                 }
+            }
+        }
+
+        LanguageSettingCard(
+            selectedLanguage = uiState.language,
+            onLanguageSelected = onLanguageSelected
+        )
+
+        RelaxedSettingCard(
+            title = stringResource(R.string.settings_dark_mode_title),
+            description = stringResource(R.string.settings_dark_mode_description),
+            icon = Icons.Filled.DarkMode,
+            accent = MaterialTheme.colorScheme.primary,
+            checked = uiState.darkModeEnabled,
+            onCheckedChange = onDarkModeChange
+        )
+        RelaxedSettingCard(
+            title = stringResource(R.string.settings_temperature_unit_title),
+            description = if (uiState.celsiusEnabled) {
+                stringResource(R.string.settings_temperature_unit_celsius)
+            } else {
+                stringResource(R.string.settings_temperature_unit_fahrenheit)
+            },
+            icon = Icons.Filled.Thermostat,
+            accent = MaterialTheme.colorScheme.tertiary,
+            checked = uiState.celsiusEnabled,
+            onCheckedChange = onTemperatureUnitChange
+        )
+        RelaxedSettingCard(
+            title = stringResource(R.string.settings_notifications_title),
+            description = stringResource(R.string.settings_notifications_description),
+            icon = Icons.Filled.Notifications,
+            accent = MaterialTheme.colorScheme.secondary,
+            checked = uiState.notificationsEnabled,
+            onCheckedChange = onNotificationsChange
+        )
+        RelaxedSettingCard(
+            title = stringResource(R.string.settings_auto_refresh_title),
+            description = stringResource(R.string.settings_auto_refresh_description),
+            icon = Icons.Filled.Refresh,
+            accent = MaterialTheme.colorScheme.primary,
+            checked = uiState.autoRefreshEnabled,
+            onCheckedChange = onAutoRefreshChange
+        )
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f),
+            tonalElevation = 0.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.about_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.about_version),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.about_data_source),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = stringResource(R.string.about_storage),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
 }
 
 @Composable
-fun SettingItem(
-    title: String,
-    description: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+private fun LanguageSettingCard(
+    selectedLanguage: AppLanguage,
+    onLanguageSelected: (AppLanguage) -> Unit
 ) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.60f),
+        tonalElevation = 0.dp
     ) {
-        androidx.compose.material3.ListItem(
-            headlineContent = {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Language,
+                        contentDescription = stringResource(R.string.settings_language_title),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_language_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_language_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LanguageOptionChip(
+                    label = stringResource(R.string.language_option_zh),
+                    selected = selectedLanguage == AppLanguage.Chinese,
+                    onClick = { onLanguageSelected(AppLanguage.Chinese) }
                 )
-            },
-            supportingContent = {
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                LanguageOptionChip(
+                    label = stringResource(R.string.language_option_en),
+                    selected = selectedLanguage == AppLanguage.English,
+                    onClick = { onLanguageSelected(AppLanguage.English) }
                 )
-            },
-            leadingContent = {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = title,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-            },
-            trailingContent = {
-                Switch(
-                    checked = checked,
-                    onCheckedChange = onCheckedChange
-                )
-            },
-            modifier = Modifier.padding(vertical = 4.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageOptionChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+        } else {
+            MaterialTheme.colorScheme.surface.copy(alpha = 0.54f)
+        },
+        modifier = Modifier.clickable(onClick = onClick)
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
         )
     }
 }
 
-// @Preview
 @Composable
-fun SettingsScreenPreview() {
+private fun RelaxedSettingCard(
+    title: String,
+    description: String,
+    icon: ImageVector,
+    accent: Color,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.60f),
+        tonalElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(accent.copy(alpha = 0.12f))
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(icon, contentDescription = title, tint = accent)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                modifier = Modifier.width(52.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AmbientBadge(label: String) {
+    Text(
+        text = label,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.54f))
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+}
+
+@Preview
+@Composable
+private fun SettingsScreenPreview() {
     WeatherAppTheme {
-        SettingsScreen()
+        Scaffold(
+            topBar = { SettingsHeader(onNavigateBack = {}) },
+            containerColor = Color.Transparent
+        ) { paddingValues ->
+            SettingsContent(
+                modifier = Modifier.padding(paddingValues),
+                uiState = SettingsUiState(),
+                onDarkModeChange = {},
+                onTemperatureUnitChange = {},
+                onNotificationsChange = {},
+                onAutoRefreshChange = {},
+                onLanguageSelected = {}
+            )
+        }
     }
 }

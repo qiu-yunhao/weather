@@ -21,6 +21,7 @@ class PreferencesManager @Inject constructor(
         private val THEME_MODE = stringPreferencesKey("theme_mode")
         private val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         private val CURRENT_CITY_ID = stringPreferencesKey("current_city_id")
+        private val APP_LANGUAGE = stringPreferencesKey("app_language")
     }
     
     // Temperature unit: "celsius" or "fahrenheit"
@@ -84,6 +85,17 @@ class PreferencesManager @Inject constructor(
             } else {
                 preferences.remove(CURRENT_CITY_ID)
             }
+        }
+    }
+
+    val appLanguage: Flow<String> = dataStore.data
+        .map { preferences ->
+            preferences[APP_LANGUAGE] ?: "zh"
+        }
+
+    suspend fun setAppLanguage(language: String) {
+        dataStore.edit { preferences ->
+            preferences[APP_LANGUAGE] = language
         }
     }
 }

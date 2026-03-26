@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">天气应用</string>
+
+    <string name="back">返回</string>
+    <string name="retry">重试</string>
+    <string name="ok">确定</string>
+    <string name="cancel">取消</string>
+    <string name="refresh">刷新</string>
+    <string name="add">添加</string>
+
+    <string name="nav_current_weather">天气</string>
+    <string name="nav_forecast">预报</string>
+    <string name="nav_cities">城市</string>
+    <string name="nav_settings">设置</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_hero_title">让天气查看保持轻松安静</string>
+    <string name="settings_hero_description">选择你习惯的天气偏好和应用语言，整个页面会一起切换。</string>
+    <string name="settings_language_title">语言</string>
+    <string name="settings_language_description">在中文和英文之间切换整个应用。</string>
+    <string name="settings_dark_mode_title">夜间外观</string>
+    <string name="settings_dark_mode_description">在夜晚查看天气时切换为更柔和的暗色氛围。</string>
+    <string name="settings_temperature_unit_title">温度单位</string>
+    <string name="settings_temperature_unit_celsius">以摄氏度显示温度，适合日常查看。</string>
+    <string name="settings_temperature_unit_fahrenheit">以华氏度显示温度，适合旅行或国际场景。</string>
+    <string name="settings_notifications_title">天气提醒</string>
+    <string name="settings_notifications_description">当天气变化明显时接收温和提醒。</string>
+    <string name="settings_auto_refresh_title">自动刷新</string>
+    <string name="settings_auto_refresh_description">在后台安静地更新天气数据。</string>
+    <string name="language_option_zh">中文</string>
+    <string name="language_option_en">English</string>
+    <string name="language_badge_celsius">摄氏</string>
+    <string name="language_badge_fahrenheit">华氏</string>
+    <string name="about_title">关于应用</string>
+    <string name="about_version">天气 v1.0.0</string>
+    <string name="about_data_source">采用更柔和的天空色彩，并接入和风天气数据。</string>
+    <string name="about_storage">本地存储会保存你的城市列表和偏好设置。</string>
+
+    <string name="current_weather_fallback_city">当前天气</string>
+    <string name="current_weather_subtitle">更轻盈的日视图，配合更丰富的天气信息</string>
+    <string name="add_city">添加城市</string>
+    <string name="weather_summary_line">湿度 %1$d%% | 风速 %2$s</string>
+    <string name="today_highlights">今日重点</string>
+    <string name="highlight_uv_index">紫外线</string>
+    <string name="highlight_uv_caption">日照强度</string>
+    <string name="highlight_air_quality">空气质量</string>
+    <string name="highlight_air_caption">实时 AQI</string>
+    <string name="highlight_cloud_cover">云量</string>
+    <string name="highlight_cloud_caption">天空状态</string>
+    <string name="highlight_rain_1h">1 小时降雨</string>
+    <string name="highlight_rain_caption">短时降水</string>
+    <string name="millimeter_value">%1$s 毫米</string>
+
+    <string name="forecast_title_fallback">天气预报</string>
+    <string name="forecast_tab_daily">每日</string>
+    <string name="forecast_tab_hourly">逐时</string>
+    <string name="forecast_tab_air">空气</string>
+    <string name="forecast_tab_life">生活</string>
+    <string name="forecast_selected_tab">%1$s视图</string>
+    <string name="empty_daily_forecast">暂无每日预报</string>
+    <string name="empty_hourly_forecast">暂无逐时预报</string>
+    <string name="empty_air_quality">暂无空气质量数据</string>
+    <string name="empty_life_indices">暂无生活指数数据</string>
+    <string name="chart_temperature_rhythm">温度节奏</string>
+    <string name="chart_temperature_rhythm_subtitle">未来几天的最高温和最低温</string>
+    <string name="chart_rain_distribution">降雨分布</string>
+    <string name="chart_rain_distribution_subtitle">降水概率与降水量</string>
+    <string name="chart_next_12_hours">未来 12 小时</string>
+    <string name="chart_next_12_hours_subtitle">逐点展示温度变化趋势</string>
+    <string name="chart_precipitation_pulse">降水变化</string>
+    <string name="chart_precipitation_pulse_subtitle">未来 12 小时降雨概率柱状图</string>
+    <string name="forecast_daily_trailing">%1$s / %2$s</string>
+    <string name="forecast_daily_supporting">湿度 %1$d%% | 降雨 %2$d%%</string>
+    <string name="forecast_hourly_supporting">降雨 %1$d%% | 湿度 %2$d%%</string>
+    <string name="air_quality_title">空气质量</string>
+    <string name="hourly_precipitation_hint">柱子越高，表示接下来几个小时降雨概率越高。</string>
+
+    <string name="cities_title">城市</string>
+    <string name="delete_city_title">删除城市</string>
+    <string name="delete_city_message">要移除 %1$s 吗？</string>
+    <string name="delete">删除</string>
+    <string name="empty_cities_title">还没有保存的城市</string>
+    <string name="empty_cities_description">点击添加按钮保存一个城市。</string>
+    <string name="no_city">无城市</string>
+    <string name="current_city">当前城市</string>
+    <string name="city">城市</string>
+    <string name="tap_to_view_weather">点击查看天气</string>
+    <string name="delete_city">删除城市</string>
+    <string name="loading">加载中...</string>
+
+    <string name="search_city_title">搜索城市</string>
+    <string name="search_city_placeholder">输入城市名称</string>
+    <string name="search">搜索</string>
+    <string name="search_no_results_title">没有结果</string>
+    <string name="search_no_results_description">试试其他关键词：“%1$s”</string>
+    <string name="added">已添加</string>
+    <string name="search_failed">搜索失败</string>
+    <string name="unable_to_add_city">无法添加城市</string>
+    <string name="city_added_message">已添加 %1$s</string>
+
+    <string name="error_generic">出了点问题，请稍后再试。</string>
+    <string name="error">错误</string>
+    <string name="error_load_city_list">加载城市列表失败</string>
+    <string name="error_delete_city">删除城市失败</string>
+    <string name="error_set_current_city">设置当前城市失败</string>
+    <string name="error_load_weather_data">加载天气数据失败</string>
+    <string name="error_load_daily_forecast">加载每日预报失败</string>
+    <string name="error_load_hourly_forecast">加载小时预报失败</string>
+    <string name="error_load_air_quality">加载空气质量失败</string>
+    <string name="error_load_life_indices">加载生活指数失败</string>
+    <string name="error_parse_current_weather">解析当前天气数据失败</string>
+    <string name="error_api_code">接口错误：%1$s</string>
+    <string name="error_missing_city_coordinates">当前城市缺少坐标信息</string>
+    <string name="error_city_not_found">未找到城市</string>
+    <string name="error_search_failed_code">搜索失败：%1$s</string>
+
+    <string name="weather_metric_humidity">湿度</string>
+    <string name="weather_metric_wind">风力</string>
+    <string name="weather_metric_pressure">气压</string>
+    <string name="weather_metric_wind_value">%1$s %2$s</string>
+    <string name="feels_like">体感 %1$s</string>
+    <string name="updated_just_now">刚刚更新</string>
+    <string name="updated_minutes_ago">%1$d 分钟前</string>
+    <string name="updated_hours_ago">%1$d 小时前</string>
+    <string name="updated_days_ago">%1$d 天前</string>
+    <string name="unknown">未知</string>
+    <string name="wind_direction_n">北</string>
+    <string name="wind_direction_ne">东北</string>
+    <string name="wind_direction_e">东</string>
+    <string name="wind_direction_se">东南</string>
+    <string name="wind_direction_s">南</string>
+    <string name="wind_direction_sw">西南</string>
+    <string name="wind_direction_w">西</string>
+    <string name="wind_direction_nw">西北</string>
+</resources>

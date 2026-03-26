@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,10 +25,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.weatherapp.R
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
 import com.example.weatherapp.presentation.ui.common.utils.IconMapper
 import com.example.weatherapp.presentation.ui.common.utils.UnitConverter
@@ -63,40 +66,37 @@ fun CityCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // 左侧：城市信息和位置图标
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = if (isCurrentLocation) Icons.Filled.LocationOn else Icons.Filled.Place,
-                    contentDescription = if (isCurrentLocation) "当前位置" else "城市",
+                    contentDescription = if (isCurrentLocation) {
+                        stringResource(R.string.current_city)
+                    } else {
+                        stringResource(R.string.city)
+                    },
                     modifier = Modifier.size(24.dp),
-                    tint = if (isCurrentLocation) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = if (isCurrentLocation) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 )
-                
                 Spacer(modifier = Modifier.width(12.dp))
-                
                 Column {
                     Text(
                         text = cityName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium
                     )
-                    
-                    if (weatherCondition != null) {
-                        Text(
-                            text = weatherCondition,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                        )
-                    }
+                    Text(
+                        text = weatherCondition ?: stringResource(R.string.tap_to_view_weather),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    )
                 }
             }
-            
-            // 右侧：温度和天气图标
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 if (temperature != null) {
                     Text(
                         text = UnitConverter.formatTemperature(temperature, temperatureUnit, 0),
@@ -104,29 +104,24 @@ fun CityCard(
                         fontWeight = FontWeight.Bold,
                         fontSize = 32.sp
                     )
-                    
                     Spacer(modifier = Modifier.width(8.dp))
                 }
-                
+
                 if (iconCode != null) {
                     Icon(
                         imageVector = IconMapper.getWeatherIcon(iconCode),
-                        contentDescription = weatherCondition ?: "天气",
+                        contentDescription = weatherCondition ?: stringResource(R.string.nav_current_weather),
                         modifier = Modifier.size(32.dp),
                         tint = Color(IconMapper.getWeatherIconTint(iconCode))
                     )
                 }
-                
-                // 删除按钮（如果提供了onDeleteClick）
+
                 if (onDeleteClick != null) {
                     Spacer(modifier = Modifier.width(8.dp))
-                    IconButton(
-                        onClick = onDeleteClick,
-                        modifier = Modifier.size(24.dp)
-                    ) {
+                    IconButton(onClick = onDeleteClick, modifier = Modifier.size(24.dp)) {
                         Icon(
                             imageVector = Icons.Filled.Delete,
-                            contentDescription = "删除城市",
+                            contentDescription = stringResource(R.string.delete_city),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -162,35 +157,36 @@ fun CityCardPlaceholder(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = if (isCurrentLocation) Icons.Filled.LocationOn else Icons.Filled.Place,
-                    contentDescription = if (isCurrentLocation) "当前位置" else "城市",
+                    contentDescription = if (isCurrentLocation) {
+                        stringResource(R.string.current_city)
+                    } else {
+                        stringResource(R.string.city)
+                    },
                     modifier = Modifier.size(24.dp),
-                    tint = if (isCurrentLocation) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = if (isCurrentLocation) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 )
-                
                 Spacer(modifier = Modifier.width(12.dp))
-                
                 Column {
                     Text(
                         text = cityName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium
                     )
-                    
                     Text(
-                        text = "加载中...",
+                        text = stringResource(R.string.loading),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )
                 }
             }
-            
-            // 加载指示器
-            androidx.compose.material3.CircularProgressIndicator(
+            CircularProgressIndicator(
                 modifier = Modifier.size(24.dp),
                 strokeWidth = 2.dp
             )
@@ -198,36 +194,22 @@ fun CityCardPlaceholder(
     }
 }
 
-// @Preview
+@Preview
 @Composable
-fun CityCardPreview() {
+private fun CityCardPreview() {
     WeatherAppTheme {
         Column {
             CityCard(
-                cityName = "北京市",
+                cityName = "Beijing",
                 temperature = 22.5,
-                weatherCondition = "晴朗",
+                weatherCondition = "Sunny",
                 iconCode = "100",
                 isCurrentLocation = true,
                 onClick = {}
             )
-            
             Spacer(modifier = Modifier.height(8.dp))
-            
-            CityCard(
-                cityName = "上海市",
-                temperature = 20.0,
-                weatherCondition = "多云",
-                iconCode = "101",
-                isCurrentLocation = false,
-                onClick = {}
-            )
-            
-            Spacer(modifier = Modifier.height(8.dp))
-            
             CityCardPlaceholder(
-                cityName = "广州市",
-                isCurrentLocation = false,
+                cityName = "Shanghai",
                 onClick = {}
             )
         }

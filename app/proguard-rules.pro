@@ -83,3 +83,22 @@
 -keep class androidx.work.impl.background.systemjob.SystemJobService { *; }
 -keep class androidx.work.impl.utils.ForceStopRunnable { *; }
 -keep class androidx.work.impl.utils.ForceStopRunnable$* { *; }
+
+-keep public class com.qweather.sdk.QWeather {
+    public *;
+}
+
+-keep public class com.qweather.sdk.basic.**{ *; }
+-keepclassmembers class com.qweather.sdk.basic** { *; }
+
+-keep public class com.qweather.sdk.parameter.**{ *; }
+-keepclassmembers class com.qweather.sdk.parameter** { *; }
+
+-keep public class com.qweather.sdk.response.**{ *; }
+-keepclassmembers class com.qweather.sdk.response** { *; }
+
+-keep interface com.qweather.sdk.Callback{  *; }
+-keep interface com.qweather.sdk.TokenGenerator{  *; }
+-keep public class com.qweather.sdk.JWTGenerator {
+    public *;
+}

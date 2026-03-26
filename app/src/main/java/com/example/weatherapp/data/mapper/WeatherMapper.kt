@@ -123,6 +123,30 @@ object WeatherMapper {
             timestamp = entity.timestamp
         )
     }
+
+    fun toHourlyForecasts(
+        cityId: String,
+        response: ForecastResponse
+    ): List<Weather.HourlyForecast> {
+        return response.hourlyForecasts?.map { forecast ->
+            Weather.HourlyForecast(
+                cityId = cityId,
+                time = forecast.time,
+                temperature = forecast.temperature.toDoubleOrNull() ?: 0.0,
+                feelsLike = forecast.feelsLike?.toDoubleOrNull(),
+                humidity = forecast.humidity?.toIntOrNull(),
+                windSpeed = forecast.windSpeed?.toDoubleOrNull(),
+                windDirection = forecast.windDirection,
+                pressure = forecast.pressure?.toDoubleOrNull(),
+                cloudCover = forecast.cloudCover?.toIntOrNull(),
+                weatherCondition = forecast.weatherCondition,
+                iconCode = forecast.iconCode,
+                precipitation = forecast.precipitation?.toDoubleOrNull(),
+                precipitationProb = forecast.precipitationProb?.toIntOrNull(),
+                timestamp = System.currentTimeMillis()
+            )
+        } ?: emptyList()
+    }
     
     // API Response → Domain Model (直接转换，不经过Entity)
     fun toCity(location: SearchCityResponse.CityLocation): City {
@@ -143,19 +167,30 @@ object WeatherMapper {
         cityId: String,
         response: AirQualityResponse
     ): Weather.AirQuality? {
-        val airQualityData = response.airQualityNow ?: return null
-        
+        val airQualityIndex = response.indexes
+            ?.firstOrNull { it.code.equals("overall", ignoreCase = true) }
+            ?: response.indexes?.firstOrNull()
+
+        if (airQualityIndex == null) return null
+
+        val pollutantValues = response.pollutants.orEmpty().associateBy(
+            keySelector = { it.code?.lowercase(Locale.US).orEmpty() },
+            valueTransform = { it.concentration?.value }
+        )
+
         return Weather.AirQuality(
             cityId = cityId,
-            aqi = airQualityData.aqi.toIntOrNull() ?: 0,
-            category = airQualityData.category,
-            primaryPollutant = airQualityData.primaryPollutant,
-            pm10 = airQualityData.pm10?.toDoubleOrNull(),
-            pm2p5 = airQualityData.pm2p5?.toDoubleOrNull(),
-            no2 = airQualityData.no2?.toDoubleOrNull(),
-            so2 = airQualityData.so2?.toDoubleOrNull(),
-            co = airQualityData.co?.toDoubleOrNull(),
-            o3 = airQualityData.o3?.toDoubleOrNull(),
+            aqi = airQualityIndex.aqi ?: airQualityIndex.aqiDisplay?.toIntOrNull() ?: 0,
+            category = airQualityIndex.category ?: airQualityIndex.level.orEmpty(),
+            primaryPollutant = airQualityIndex.primaryPollutant?.fullName
+                ?: airQualityIndex.primaryPollutant?.name
+                ?: airQualityIndex.primaryPollutant?.code,
+            pm10 = pollutantValues["pm10"],
+            pm2p5 = pollutantValues["pm2p5"],
+            no2 = pollutantValues["no2"],
+            so2 = pollutantValues["so2"],
+            co = pollutantValues["co"],
+            o3 = pollutantValues["o3"],
             timestamp = System.currentTimeMillis()
         )
     }

@@ -14,6 +14,9 @@ interface CityDao {
     
     @Query("SELECT * FROM cities ORDER BY orderIndex ASC, addedAt DESC")
     fun getAllCities(): Flow<List<CityEntity>>
+
+    @Query("SELECT * FROM cities ORDER BY orderIndex ASC, addedAt DESC")
+    suspend fun getAllCitiesSnapshot(): List<CityEntity>
     
     @Query("SELECT * FROM cities WHERE id = :cityId")
     suspend fun getCityById(cityId: String): CityEntity?

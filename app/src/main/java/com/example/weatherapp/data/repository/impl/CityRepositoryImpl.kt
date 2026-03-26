@@ -1,5 +1,7 @@
 package com.example.weatherapp.data.repository.impl
 
+import android.content.Context
+import com.example.weatherapp.R
 import com.example.weatherapp.data.Result
 import com.example.weatherapp.data.local.PreferencesManager
 import com.example.weatherapp.data.local.dao.CityDao
@@ -10,107 +12,85 @@ import com.example.weatherapp.data.remote.api.WeatherApi
 import com.example.weatherapp.data.remote.api.response.SearchCityResponse
 import com.example.weatherapp.domain.model.City
 import com.example.weatherapp.domain.repository.CityRepository
+import com.example.weatherapp.presentation.localization.AppLocale
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class CityRepositoryImpl @Inject constructor(
     private val cityDao: CityDao,
     private val weatherApi: WeatherApi,
-    private val preferencesManager: PreferencesManager
+    private val preferencesManager: PreferencesManager,
+    @ApplicationContext private val appContext: Context
 ) : CityRepository {
-    
+
     init {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                if (cityDao.getCityCount() == 0) {
-                    val defaultCity = CityEntity(
-                        id = "101010100",
-                        name = "北京市",
-                        country = "CN",
-                        adminArea = "北京",
-                        latitude = 39.9042,
-                        longitude = 116.4074,
-                        isCurrent = true,
-                        addedAt = System.currentTimeMillis(),
-                        orderIndex = 0
-                    )
-                    cityDao.insertCity(defaultCity)
-                    preferencesManager.setCurrentCityId(defaultCity.id)
-                }
-            } catch (e: Exception) {
-                // 初始化失败不影响应用启动
+                ensureDefaultCity()
+                refreshLocalizedCities()
+            } catch (_: Exception) {
             }
         }
     }
-    
+
     override fun getSavedCities(): Flow<List<City>> {
-        return cityDao.getAllCities().map { entities ->
-            CityMapper.toDomainList(entities)
-        }
+        return cityDao.getAllCities().map(CityMapper::toDomainList)
     }
-    
+
     override suspend fun getCityById(cityId: String): Result<City> {
         return try {
             val entity = cityDao.getCityById(cityId)
             if (entity != null) {
                 Result.Success(CityMapper.toDomain(entity))
             } else {
-                Result.Error(Exception("城市不存在"))
+                Result.Error(Exception(appContext.getString(R.string.error_city_not_found)))
             }
         } catch (e: Exception) {
             Result.Error(e)
         }
     }
-    
+
     override suspend fun getCurrentCity(): Result<City?> {
         return try {
-            val entity = cityDao.getCurrentCity()
-            if (entity != null) {
-                Result.Success(CityMapper.toDomain(entity))
-            } else {
-                Result.Success(null)
-            }
+            Result.Success(cityDao.getCurrentCity()?.let(CityMapper::toDomain))
         } catch (e: Exception) {
             Result.Error(e)
         }
     }
-    
+
     override suspend fun addCity(city: City): Result<Unit> {
         return try {
             val existingEntity = cityDao.getCityById(city.id)
             if (existingEntity != null) {
-                // 城市已存在，更新可更改字段，保留原有状态
-                val updatedEntity = existingEntity.copy(
-                    name = city.name,
-                    country = city.country,
-                    adminArea = city.adminArea,
-                    latitude = city.latitude,
-                    longitude = city.longitude
-                    // 保留原有的 isCurrent, addedAt, orderIndex
+                cityDao.updateCity(
+                    existingEntity.copy(
+                        name = city.name,
+                        country = city.country,
+                        adminArea = city.adminArea,
+                        latitude = city.latitude,
+                        longitude = city.longitude
+                    )
                 )
-                cityDao.updateCity(updatedEntity)
             } else {
-                // 城市不存在，插入新记录
-                val entity = CityMapper.toEntity(city)
-                cityDao.insertCity(entity)
+                cityDao.insertCity(CityMapper.toEntity(city))
             }
             Result.Success(Unit)
         } catch (e: Exception) {
             Result.Error(e)
         }
     }
-    
+
     override suspend fun deleteCity(cityId: String): Result<Unit> {
         return try {
             cityDao.deleteCityById(cityId)
-            // 如果删除的是当前城市，清除当前城市设置
             preferencesManager.currentCityId.first()?.let { currentId ->
                 if (currentId == cityId) {
                     preferencesManager.setCurrentCityId(null)
@@ -121,24 +101,20 @@ class CityRepositoryImpl @Inject constructor(
             Result.Error(e)
         }
     }
-    
+
     override suspend fun updateCity(city: City): Result<Unit> {
         return try {
-            val entity = CityMapper.toEntity(city)
-            cityDao.updateCity(entity)
+            cityDao.updateCity(CityMapper.toEntity(city))
             Result.Success(Unit)
         } catch (e: Exception) {
             Result.Error(e)
         }
     }
-    
+
     override suspend fun setCurrentCity(cityId: String): Result<Unit> {
         return try {
-            // 清除之前的当前城市标记
             cityDao.clearCurrentCity()
-            // 设置新的当前城市
             cityDao.setCurrentCity(cityId)
-            // 更新偏好设置
             preferencesManager.setCurrentCityId(cityId)
             Result.Success(Unit)
         } catch (e: Exception) {
@@ -146,29 +122,95 @@ class CityRepositoryImpl @Inject constructor(
         }
     }
 
-
-
     override suspend fun searchCities(query: String): Result<List<City>> {
         return try {
-            val response = weatherApi.searchCities(query)
+            val response = weatherApi.searchCities(query, AppLocale.currentLanguageCode())
             if (response.code == "200" && response.locations != null) {
                 val cities = response.locations.map { location: SearchCityResponse.CityLocation ->
                     WeatherMapper.toCity(location)
                 }
                 Result.Success(cities)
             } else {
-                Result.Error(Exception("搜索失败: ${response.code}"))
+                Result.Error(Exception(appContext.getString(R.string.error_search_failed_code, response.code)))
             }
         } catch (e: Exception) {
             Result.Error(e)
         }
     }
-    
+
+    override suspend fun refreshLocalizedCities() {
+        val currentLanguage = AppLocale.currentLanguageCode()
+        val savedLanguage = preferencesManager.appLanguage.first()
+        val targetLanguage = if (savedLanguage.isBlank()) currentLanguage else savedLanguage
+
+        val cities = cityDao.getAllCitiesSnapshot()
+        if (cities.isEmpty()) return
+
+        cities.forEach { city ->
+            val localized = fetchLocalizedCity(city, targetLanguage) ?: return@forEach
+            cityDao.updateCity(
+                city.copy(
+                    name = localized.name,
+                    country = localized.country,
+                    adminArea = localized.adminArea
+                )
+            )
+        }
+    }
+
     override suspend fun getCityCount(): Int {
         return try {
             cityDao.getCityCount()
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             0
         }
+    }
+
+    private suspend fun ensureDefaultCity() {
+        if (cityDao.getCityCount() == 0) {
+            val defaultCity = localizedDefaultCity()
+            cityDao.insertCity(defaultCity)
+            preferencesManager.setCurrentCityId(defaultCity.id)
+            return
+        }
+
+        val defaultCity = cityDao.getCityById(DEFAULT_CITY_ID) ?: return
+        cityDao.updateCity(
+            defaultCity.copy(
+                name = localizedDefaultCity().name,
+                adminArea = localizedDefaultCity().adminArea
+            )
+        )
+    }
+
+    private suspend fun fetchLocalizedCity(city: CityEntity, language: String): City? {
+        return try {
+            val response = weatherApi.searchCities(
+                location = "${city.longitude},${city.latitude}",
+                language = language
+            )
+            response.locations?.firstOrNull()?.let(WeatherMapper::toCity)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun localizedDefaultCity(): CityEntity {
+        val isChinese = AppLocale.currentLanguageCode() == "zh"
+        return CityEntity(
+            id = DEFAULT_CITY_ID,
+            name = if (isChinese) "北京" else "Beijing",
+            country = if (isChinese) "中国" else "CN",
+            adminArea = if (isChinese) "北京" else "Beijing",
+            latitude = 39.9042,
+            longitude = 116.4074,
+            isCurrent = true,
+            addedAt = System.currentTimeMillis(),
+            orderIndex = 0
+        )
+    }
+
+    private companion object {
+        const val DEFAULT_CITY_ID = "101010100"
     }
 }

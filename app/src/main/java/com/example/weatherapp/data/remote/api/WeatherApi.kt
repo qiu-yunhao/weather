@@ -6,50 +6,50 @@ import com.example.weatherapp.data.remote.api.response.ForecastResponse
 import com.example.weatherapp.data.remote.api.response.IndicesResponse
 import com.example.weatherapp.data.remote.api.response.SearchCityResponse
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface WeatherApi {
-    
-    // 实时天气
-    @GET("weather/now")
+
+    @GET("v7/weather/now")
     suspend fun getCurrentWeather(
-        @Query("location") location: String
+        @Query("location") location: String,
+        @Query("lang") language: String
     ): CurrentWeatherResponse
-    
-    // 7天预报
-    @GET("weather/7d")
+
+    @GET("v7/weather/7d")
     suspend fun get7DayForecast(
-        @Query("location") location: String
+        @Query("location") location: String,
+        @Query("lang") language: String
     ): ForecastResponse
-    
-    // 24小时预报
-    @GET("weather/24h")
+
+    @GET("v7/weather/24h")
     suspend fun get24HourForecast(
-        @Query("location") location: String
+        @Query("location") location: String,
+        @Query("lang") language: String
     ): ForecastResponse
-    
-    // 空气质量
-    @GET("air/now")
+
+    @GET("airquality/v1/current/{latitude}/{longitude}")
     suspend fun getAirQuality(
-        @Query("location") location: String
+        @Path("latitude") latitude: String,
+        @Path("longitude") longitude: String
     ): AirQualityResponse
-    
-    // 生活指数
-    @GET("indices/1d")
+
+    @GET("v7/indices/1d")
     suspend fun getDailyIndices(
         @Query("location") location: String,
-        @Query("type") type: String = "0" // 0:全部指数
+        @Query("lang") language: String,
+        @Query("type") type: String = "1,2,3,5,9"
     ): IndicesResponse
-    
-    // 天气预警
-    @GET("warning/now")
+
+    @GET("v7/warning/now")
     suspend fun getWeatherAlerts(
         @Query("location") location: String
-    ): Any // TODO: 创建AlertResponse
-    
-    // 城市搜索
-    @GET("city/lookup")
+    ): Any
+
+    @GET("geo/v2/city/lookup")
     suspend fun searchCities(
-        @Query("location") location: String
+        @Query("location") location: String,
+        @Query("lang") language: String
     ): SearchCityResponse
 }

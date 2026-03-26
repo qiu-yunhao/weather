@@ -1,26 +1,24 @@
 package com.example.weatherapp.presentation.ui.common.utils
 
+import java.util.Locale
+
 object UnitConverter {
-    
+
     sealed class TemperatureUnit {
-        object Celsius : TemperatureUnit()
-        object Fahrenheit : TemperatureUnit()
+        data object Celsius : TemperatureUnit()
+        data object Fahrenheit : TemperatureUnit()
     }
-    
+
     sealed class SpeedUnit {
-        object KilometersPerHour : SpeedUnit()
-        object MilesPerHour : SpeedUnit()
-        object MetersPerSecond : SpeedUnit()
+        data object KilometersPerHour : SpeedUnit()
+        data object MilesPerHour : SpeedUnit()
+        data object MetersPerSecond : SpeedUnit()
     }
-    
-    fun celsiusToFahrenheit(celsius: Double): Double {
-        return celsius * 9 / 5 + 32
-    }
-    
-    fun fahrenheitToCelsius(fahrenheit: Double): Double {
-        return (fahrenheit - 32) * 5 / 9
-    }
-    
+
+    fun celsiusToFahrenheit(celsius: Double): Double = celsius * 9 / 5 + 32
+
+    fun fahrenheitToCelsius(fahrenheit: Double): Double = (fahrenheit - 32) * 5 / 9
+
     fun formatTemperature(
         celsius: Double,
         unit: TemperatureUnit = TemperatureUnit.Celsius,
@@ -30,36 +28,30 @@ object UnitConverter {
             TemperatureUnit.Celsius -> celsius
             TemperatureUnit.Fahrenheit -> celsiusToFahrenheit(celsius)
         }
-        
-        val formattedTemp = if (decimals == 0) {
-            String.format("%.0f", temp)
+        val value = if (decimals == 0) {
+            String.format(Locale.getDefault(), "%.0f", temp)
         } else {
-            String.format("%.${decimals}f", temp)
+            String.format(Locale.getDefault(), "%.${decimals}f", temp)
         }
-        
         val unitSymbol = when (unit) {
             TemperatureUnit.Celsius -> "°C"
             TemperatureUnit.Fahrenheit -> "°F"
         }
-        
-        return "$formattedTemp$unitSymbol"
+        return "$value$unitSymbol"
     }
-    
+
     fun formatFeelsLikeTemperature(
         celsius: Double,
         unit: TemperatureUnit = TemperatureUnit.Celsius
     ): String {
-        return "体感 ${formatTemperature(celsius, unit, 0)}"
+        val prefix = if (Locale.getDefault().language.startsWith("zh")) "体感" else "Feels like"
+        return "$prefix ${formatTemperature(celsius, unit, 0)}"
     }
-    
-    fun metersPerSecondToKilometersPerHour(mps: Double): Double {
-        return mps * 3.6
-    }
-    
-    fun metersPerSecondToMilesPerHour(mps: Double): Double {
-        return mps * 2.23694
-    }
-    
+
+    fun metersPerSecondToKilometersPerHour(mps: Double): Double = mps * 3.6
+
+    fun metersPerSecondToMilesPerHour(mps: Double): Double = mps * 2.23694
+
     fun formatWindSpeed(
         metersPerSecond: Double,
         unit: SpeedUnit = SpeedUnit.KilometersPerHour,
@@ -70,59 +62,63 @@ object UnitConverter {
             SpeedUnit.MilesPerHour -> metersPerSecondToMilesPerHour(metersPerSecond)
             SpeedUnit.MetersPerSecond -> metersPerSecond
         }
-        
-        val formattedSpeed = if (decimals == 0) {
-            String.format("%.0f", speed)
+        val value = if (decimals == 0) {
+            String.format(Locale.getDefault(), "%.0f", speed)
         } else {
-            String.format("%.${decimals}f", speed)
+            String.format(Locale.getDefault(), "%.${decimals}f", speed)
         }
-        
         val unitSymbol = when (unit) {
             SpeedUnit.KilometersPerHour -> "km/h"
             SpeedUnit.MilesPerHour -> "mph"
             SpeedUnit.MetersPerSecond -> "m/s"
         }
-        
-        return "$formattedSpeed $unitSymbol"
+        return "$value $unitSymbol"
     }
-    
+
     fun formatWindDirection(degrees: Int?): String {
-        if (degrees == null) return "未知"
-        
+        val isChinese = Locale.getDefault().language.startsWith("zh")
+        if (degrees == null) return if (isChinese) "未知" else "Unknown"
         return when {
-            degrees >= 337.5 || degrees < 22.5 -> "北风"
-            degrees >= 22.5 && degrees < 67.5 -> "东北风"
-            degrees >= 67.5 && degrees < 112.5 -> "东风"
-            degrees >= 112.5 && degrees < 157.5 -> "东南风"
-            degrees >= 157.5 && degrees < 202.5 -> "南风"
-            degrees >= 202.5 && degrees < 247.5 -> "西南风"
-            degrees >= 247.5 && degrees < 292.5 -> "西风"
-            degrees >= 292.5 && degrees < 337.5 -> "西北风"
-            else -> "未知"
+            degrees >= 338 || degrees < 23 -> if (isChinese) "北" else "N"
+            degrees < 68 -> if (isChinese) "东北" else "NE"
+            degrees < 113 -> if (isChinese) "东" else "E"
+            degrees < 158 -> if (isChinese) "东南" else "SE"
+            degrees < 203 -> if (isChinese) "南" else "S"
+            degrees < 248 -> if (isChinese) "西南" else "SW"
+            degrees < 293 -> if (isChinese) "西" else "W"
+            degrees < 338 -> if (isChinese) "西北" else "NW"
+            else -> if (isChinese) "未知" else "Unknown"
         }
     }
-    
-    fun formatPressure(hPa: Double): String {
-        return String.format("%.0f hPa", hPa)
-    }
-    
-    fun formatHumidity(percentage: Int): String {
-        return "$percentage%"
-    }
-    
+
+    fun formatPressure(hPa: Double): String = String.format(Locale.getDefault(), "%.0f hPa", hPa)
+
+    fun formatHumidity(percentage: Int): String = "$percentage%"
+
     fun formatVisibility(meters: Int?): String {
-        if (meters == null) return "未知"
-        
+        val isChinese = Locale.getDefault().language.startsWith("zh")
+        if (meters == null) return if (isChinese) "未知" else "Unknown"
         return if (meters >= 1000) {
-            String.format("%.1f km", meters / 1000.0)
+            if (isChinese) {
+                String.format(Locale.getDefault(), "%.1f 公里", meters / 1000.0)
+            } else {
+                String.format(Locale.getDefault(), "%.1f km", meters / 1000.0)
+            }
         } else {
-            String.format("%d m", meters)
+            if (isChinese) {
+                String.format(Locale.getDefault(), "%d 米", meters)
+            } else {
+                String.format(Locale.getDefault(), "%d m", meters)
+            }
         }
     }
-    
+
     fun formatPrecipitation(mm: Double?): String {
-        if (mm == null) return "0 mm"
-        
-        return String.format("%.1f mm", mm)
+        val value = mm ?: 0.0
+        return if (Locale.getDefault().language.startsWith("zh")) {
+            String.format(Locale.getDefault(), "%.1f 毫米", value)
+        } else {
+            String.format(Locale.getDefault(), "%.1f mm", value)
+        }
     }
 }

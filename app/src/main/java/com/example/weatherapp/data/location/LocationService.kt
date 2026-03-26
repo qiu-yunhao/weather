@@ -4,10 +4,12 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
+import android.os.Looper
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.tasks.CancellationTokenSource
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -17,6 +19,7 @@ import javax.inject.Singleton
 
 @Singleton
 class LocationService @Inject constructor(
+    @ApplicationContext
     private val context: Context
 ) {
     
@@ -62,7 +65,6 @@ class LocationService @Inject constructor(
             return@callbackFlow
         }
         
-        val cancellationTokenSource = CancellationTokenSource()
         val locationCallback = object : com.google.android.gms.location.LocationCallback() {
             override fun onLocationResult(locationResult: com.google.android.gms.location.LocationResult) {
                 locationResult.locations.forEach { location ->
@@ -76,15 +78,9 @@ class LocationService @Inject constructor(
             10000 // 10秒
         ).setMinUpdateIntervalMillis(5000).build()
         
-        fusedLocationClient.requestLocationUpdates(
-            locationRequest,
-            cancellationTokenSource.token,
-            context.mainExecutor,
-            locationCallback
-        )
+        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
         
         awaitClose {
-            cancellationTokenSource.cancel()
             fusedLocationClient.removeLocationUpdates(locationCallback)
         }
     }

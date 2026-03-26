@@ -17,4 +17,14 @@ data class City(
         } else {
             "$name, $country"
         }
+
+    val headlineName: String
+        get() {
+            val region = adminArea?.trim().orEmpty()
+            val district = name.trim()
+            return when {
+                region.isBlank() || region.equals(district, ignoreCase = true) -> district
+                else -> "$region·$district"
+            }
+        }
 }

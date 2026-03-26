@@ -21,6 +21,8 @@ interface CityRepository {
     suspend fun setCurrentCity(cityId: String): Result<Unit>
     
     suspend fun searchCities(query: String): Result<List<City>>
+
+    suspend fun refreshLocalizedCities()
     
     suspend fun getCityCount(): Int
 }
