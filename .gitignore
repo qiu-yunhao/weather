@@ -1,0 +1,55 @@
+# Android
+*.apk
+*.aab
+*.jar
+*.keystore
+*.jks
+
+# Build
+.gradle/
+.gradle-user-home/
+build/
+app/build/
+release/
+*.ap_
+*.apk.ide.zip
+*.class
+*.dex
+*.zip
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+.cache/
+
+# Local configuration
+local.properties
+gradle.properties
+
+# System cache
+.android/
+.kotlin/
+*.swp
+*.swo
+*~
+*.bak
+*.tmp
+*.orig
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Generated files
+**/generated/
+**/intermediates/
+**/hilt/
+**/kapt/
+
+# Exceptions: keep necessary files
+!gradle/wrapper/gradle-wrapper.jar
+!app/libs/*.jar
