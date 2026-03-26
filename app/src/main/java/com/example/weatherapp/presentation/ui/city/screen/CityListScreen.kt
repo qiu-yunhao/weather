@@ -31,10 +31,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatherapp.R
 import com.example.weatherapp.domain.model.City
@@ -44,6 +46,8 @@ import com.example.weatherapp.presentation.ui.city.viewmodel.CityListViewModel
 import com.example.weatherapp.presentation.ui.common.components.CityCard
 import com.example.weatherapp.presentation.ui.common.components.ErrorScreen
 import com.example.weatherapp.presentation.ui.common.components.LoadingIndicator
+import com.example.weatherapp.presentation.ui.common.components.SeasonalBackground
+import com.example.weatherapp.presentation.theme.LocalThemeMaterialTokens
 
 @Composable
 fun CityListScreen(
@@ -56,6 +60,7 @@ fun CityListScreen(
     var cityToDelete by remember { mutableStateOf<City?>(null) }
 
     Scaffold(
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             CompactPageHeader(
@@ -109,60 +114,62 @@ private fun CityListPageContent(
     onRequestDelete: (City) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier.fillMaxSize()
-    ) {
-        when (val currentState = uiState) {
-            is UiState.Loading -> LoadingIndicator()
-            is UiState.Success -> {
-                if (currentState.data.isEmpty()) {
-                    EmptyCityList(Modifier.fillMaxSize())
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(currentState.data, key = { it.id }) { city ->
-                            CityCard(
-                                cityName = city.headlineName,
-                                temperature = null,
-                                weatherCondition = null,
-                                iconCode = null,
-                                isCurrentLocation = city.isCurrent,
-                                onDeleteClick = { onRequestDelete(city) },
-                                onClick = { onSelectCity(city.id) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
+    SeasonalBackground(modifier = modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            when (val currentState = uiState) {
+                is UiState.Loading -> LoadingIndicator()
+                is UiState.Success -> {
+                    if (currentState.data.isEmpty()) {
+                        EmptyCityList(Modifier.fillMaxSize())
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(currentState.data, key = { it.id }) { city ->
+                                CityCard(
+                                    cityName = city.headlineName,
+                                    temperature = null,
+                                    weatherCondition = null,
+                                    iconCode = null,
+                                    isCurrentLocation = city.isCurrent,
+                                    onDeleteClick = { onRequestDelete(city) },
+                                    onClick = { onSelectCity(city.id) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                     }
                 }
+
+                is UiState.Error -> {
+                    ErrorScreen(
+                        message = currentState.message,
+                        retryAction = currentState.retryAction,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
 
-            is UiState.Error -> {
-                ErrorScreen(
-                    message = currentState.message,
-                    retryAction = currentState.retryAction,
-                    modifier = Modifier.fillMaxSize()
+            if (showDeleteDialog && cityToDelete != null) {
+                AlertDialog(
+                    onDismissRequest = onDismissDelete,
+                    title = { Text(stringResource(R.string.delete_city_title)) },
+                    text = { Text(stringResource(R.string.delete_city_message, cityToDelete.headlineName)) },
+                    confirmButton = {
+                        TextButton(onClick = onConfirmDelete) {
+                            Text(stringResource(R.string.delete))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = onDismissDelete) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    }
                 )
             }
-        }
-
-        if (showDeleteDialog && cityToDelete != null) {
-            AlertDialog(
-                onDismissRequest = onDismissDelete,
-                title = { Text(stringResource(R.string.delete_city_title)) },
-                text = { Text(stringResource(R.string.delete_city_message, cityToDelete.headlineName)) },
-                confirmButton = {
-                    TextButton(onClick = onConfirmDelete) {
-                        Text(stringResource(R.string.delete))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = onDismissDelete) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                }
-            )
         }
     }
 }
@@ -210,6 +217,7 @@ private fun CompactPageHeader(
 
 @Composable
 fun EmptyCityList(modifier: Modifier = Modifier) {
+    val materialTokens = LocalThemeMaterialTokens.current
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -217,25 +225,37 @@ fun EmptyCityList(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = Icons.Filled.LocationOn,
-            contentDescription = stringResource(R.string.no_city),
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-        )
-        Text(
-            text = stringResource(R.string.empty_cities_title),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(top = 16.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-        )
-        Text(
-            text = stringResource(R.string.empty_cities_description),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 8.dp),
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-        )
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = materialTokens.stateContainerColor,
+            tonalElevation = 0.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 28.dp, vertical = 30.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.LocationOn,
+                    contentDescription = stringResource(R.string.no_city),
+                    modifier = Modifier.size(64.dp),
+                    tint = materialTokens.stateAccentColor.copy(alpha = 0.86f)
+                )
+                Text(
+                    text = stringResource(R.string.empty_cities_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(top = 16.dp),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.empty_cities_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 8.dp),
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+                )
+            }
+        }
     }
 }
 
@@ -244,6 +264,7 @@ fun EmptyCityList(modifier: Modifier = Modifier) {
 private fun EmptyCityListPreview() {
     WeatherAppTheme {
         Scaffold(
+            containerColor = Color.Transparent,
             topBar = {
                 CompactPageHeader(
                     title = stringResource(R.string.cities_title),

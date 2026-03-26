@@ -22,6 +22,7 @@ class PreferencesManager @Inject constructor(
         private val UPDATE_FREQUENCY = intPreferencesKey("update_frequency")
         private val THEME_MODE = stringPreferencesKey("theme_mode")
         private val THEME_STYLE = stringPreferencesKey("theme_style")
+        private val DYNAMIC_THEME_DECORATIONS = booleanPreferencesKey("dynamic_theme_decorations")
         private val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         private val CURRENT_CITY_ID = stringPreferencesKey("current_city_id")
         private val APP_LANGUAGE = stringPreferencesKey("app_language")
@@ -70,6 +71,17 @@ class PreferencesManager @Inject constructor(
     suspend fun setThemeStyle(style: ThemeStyle) {
         dataStore.edit { preferences ->
             preferences[THEME_STYLE] = style.storageValue
+        }
+    }
+
+    val dynamicThemeDecorations: Flow<Boolean> = dataStore.data
+        .map { preferences ->
+            preferences[DYNAMIC_THEME_DECORATIONS] ?: true
+        }
+
+    suspend fun setDynamicThemeDecorations(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[DYNAMIC_THEME_DECORATIONS] = enabled
         }
     }
 

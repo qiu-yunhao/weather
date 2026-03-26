@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.weatherapp.R
+import com.example.weatherapp.presentation.theme.LocalThemeMaterialTokens
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
 import com.example.weatherapp.presentation.ui.common.utils.IconMapper
 import com.example.weatherapp.presentation.ui.common.utils.UnitConverter
@@ -57,12 +58,13 @@ fun WeatherCard(
     temperatureUnit: UnitConverter.TemperatureUnit = UnitConverter.TemperatureUnit.Celsius,
     onRefresh: (() -> Unit)? = null
 ) {
+    val materialTokens = LocalThemeMaterialTokens.current
     val glassShape = RoundedCornerShape(32.dp)
     val gradient = Brush.linearGradient(
         colors = listOf(
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.95f),
-            MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
-            MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.72f)
+            materialTokens.cardGradientStart,
+            materialTokens.cardGradientMiddle,
+            materialTokens.cardGradientEnd
         )
     )
 
@@ -83,7 +85,7 @@ fun WeatherCard(
                 .background(gradient)
                 .border(
                     width = 1.dp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                    color = materialTokens.cardBorderColor,
                     shape = glassShape
                 )
                 .padding(22.dp)
@@ -106,7 +108,7 @@ fun WeatherCard(
                 Box(
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.34f))
+                        .background(materialTokens.chipColor)
                         .padding(14.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -178,10 +180,11 @@ private fun GlassChip(
     label: String,
     emphasized: Boolean = false
 ) {
+    val materialTokens = LocalThemeMaterialTokens.current
     val backgroundColor = if (emphasized) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+        materialTokens.chipEmphasisColor
     } else {
-        MaterialTheme.colorScheme.surface.copy(alpha = 0.34f)
+        materialTokens.chipColor
     }
 
     Text(
@@ -191,7 +194,7 @@ private fun GlassChip(
             .background(backgroundColor)
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                color = materialTokens.cardBorderColor.copy(alpha = 0.8f),
                 shape = RoundedCornerShape(999.dp)
             )
             .padding(horizontal = 12.dp, vertical = 7.dp),
@@ -206,10 +209,11 @@ private fun WeatherMetricPill(
     value: String,
     icon: ImageVector
 ) {
+    val materialTokens = LocalThemeMaterialTokens.current
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(22.dp))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.46f))
+            .background(materialTokens.metricSurfaceColor)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)

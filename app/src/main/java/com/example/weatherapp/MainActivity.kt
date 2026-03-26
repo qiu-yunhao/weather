@@ -72,10 +72,12 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val themeMode by preferencesManager.themeMode.collectAsState(initial = ThemeMode.System)
             val themeStyle by preferencesManager.themeStyle.collectAsState(initial = ThemeStyle.Default)
+            val dynamicDecorationsEnabled by preferencesManager.dynamicThemeDecorations.collectAsState(initial = true)
 
             WeatherAppTheme(
                 themeMode = themeMode,
-                themeStyle = themeStyle
+                themeStyle = themeStyle,
+                dynamicDecorationsEnabled = dynamicDecorationsEnabled
             ) {
                 Surface(
                     modifier = Modifier

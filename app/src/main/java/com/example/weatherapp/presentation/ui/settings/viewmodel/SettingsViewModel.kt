@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val darkModeEnabled: Boolean = false,
     val themeStyle: ThemeStyle = ThemeStyle.Default,
+    val dynamicThemeDecorationsEnabled: Boolean = true,
     val celsiusEnabled: Boolean = true,
     val notificationsEnabled: Boolean = true,
     val autoRefreshEnabled: Boolean = true,
@@ -33,24 +34,43 @@ class SettingsViewModel @Inject constructor(
     private data class ThemePreferenceSnapshot(
         val themeMode: ThemeMode,
         val themeStyle: ThemeStyle,
+        val dynamicThemeDecorationsEnabled: Boolean,
         val temperatureUnit: String,
         val notificationsEnabled: Boolean,
         val updateFrequency: Int
     )
 
-    private val preferenceSnapshot = combine(
-        preferencesManager.themeMode,
-        preferencesManager.themeStyle,
+    private data class DisplayPreferenceSnapshot(
+        val temperatureUnit: String,
+        val notificationsEnabled: Boolean,
+        val updateFrequency: Int
+    )
+
+    private val displayPreferences = combine(
         preferencesManager.temperatureUnit,
         preferencesManager.notificationsEnabled,
         preferencesManager.updateFrequency
-    ) { themeMode, themeStyle, temperatureUnit, notificationsEnabled, updateFrequency ->
-        ThemePreferenceSnapshot(
-            themeMode = themeMode,
-            themeStyle = themeStyle,
+    ) { temperatureUnit, notificationsEnabled, updateFrequency ->
+        DisplayPreferenceSnapshot(
             temperatureUnit = temperatureUnit,
             notificationsEnabled = notificationsEnabled,
             updateFrequency = updateFrequency
+        )
+    }
+
+    private val preferenceSnapshot = combine(
+        preferencesManager.themeMode,
+        preferencesManager.themeStyle,
+        preferencesManager.dynamicThemeDecorations,
+        displayPreferences
+    ) { themeMode, themeStyle, dynamicThemeDecorationsEnabled, displayPreferences ->
+        ThemePreferenceSnapshot(
+            themeMode = themeMode,
+            themeStyle = themeStyle,
+            dynamicThemeDecorationsEnabled = dynamicThemeDecorationsEnabled,
+            temperatureUnit = displayPreferences.temperatureUnit,
+            notificationsEnabled = displayPreferences.notificationsEnabled,
+            updateFrequency = displayPreferences.updateFrequency
         )
     }
 
@@ -61,6 +81,7 @@ class SettingsViewModel @Inject constructor(
         SettingsUiState(
             darkModeEnabled = snapshot.themeMode == ThemeMode.Dark,
             themeStyle = snapshot.themeStyle,
+            dynamicThemeDecorationsEnabled = snapshot.dynamicThemeDecorationsEnabled,
             celsiusEnabled = snapshot.temperatureUnit == "celsius",
             notificationsEnabled = snapshot.notificationsEnabled,
             autoRefreshEnabled = snapshot.updateFrequency > 0,
@@ -81,6 +102,12 @@ class SettingsViewModel @Inject constructor(
     fun setThemeStyle(style: ThemeStyle) {
         viewModelScope.launch {
             preferencesManager.setThemeStyle(style)
+        }
+    }
+
+    fun setDynamicThemeDecorationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesManager.setDynamicThemeDecorations(enabled)
         }
     }
 

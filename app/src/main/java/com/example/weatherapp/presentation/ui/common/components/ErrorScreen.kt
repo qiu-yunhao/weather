@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +20,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.weatherapp.presentation.theme.LocalThemeMaterialTokens
 import com.example.weatherapp.R
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
 
@@ -28,6 +31,7 @@ fun ErrorScreen(
     retryAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val materialTokens = LocalThemeMaterialTokens.current
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -35,26 +39,38 @@ fun ErrorScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = Icons.Outlined.WarningAmber,
-            contentDescription = stringResource(R.string.error),
-            modifier = Modifier.height(64.dp),
-            tint = MaterialTheme.colorScheme.error
-        )
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = materialTokens.stateContainerColor,
+            tonalElevation = 0.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.WarningAmber,
+                    contentDescription = stringResource(R.string.error),
+                    modifier = Modifier.height(64.dp),
+                    tint = materialTokens.stateAccentColor
+                )
 
-        Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = message.ifBlank { stringResource(R.string.error_generic) },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
+                Text(
+                    text = message.ifBlank { stringResource(R.string.error_generic) },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
 
-        if (retryAction != null) {
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = retryAction) {
-                Text(text = stringResource(R.string.retry))
+                if (retryAction != null) {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Button(onClick = retryAction) {
+                        Text(text = stringResource(R.string.retry))
+                    }
+                }
             }
         }
     }

@@ -141,4 +141,6 @@
     <string name="settings_theme_style_summer">夏</string>
     <string name="settings_theme_style_autumn">秋</string>
     <string name="settings_theme_style_winter">冬</string>
+    <string name="settings_dynamic_theme_title">动态装饰</string>
+    <string name="settings_dynamic_theme_description">在天气内容后方保留缓慢变化的花瓣、海浪、落叶和雪点效果。</string>
 </resources>

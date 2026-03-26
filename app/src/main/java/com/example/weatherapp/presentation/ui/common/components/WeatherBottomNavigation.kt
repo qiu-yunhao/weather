@@ -26,6 +26,7 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
 import com.example.weatherapp.presentation.navigation.BottomNavItem
 import com.example.weatherapp.presentation.theme.LocalNavBarColors
+import com.example.weatherapp.presentation.theme.LocalThemeMaterialTokens
 
 @Composable
 fun WeatherBottomNavigation(
@@ -35,6 +36,7 @@ fun WeatherBottomNavigation(
     modifier: Modifier = Modifier
 ) {
     val navBarColors = LocalNavBarColors.current
+    val materialTokens = LocalThemeMaterialTokens.current
     val safeItems = items.filterNotNull()
 
     Surface(
@@ -43,7 +45,7 @@ fun WeatherBottomNavigation(
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                color = materialTokens.navOutlineColor,
                 shape = RoundedCornerShape(28.dp)
             ),
         shape = RoundedCornerShape(28.dp),

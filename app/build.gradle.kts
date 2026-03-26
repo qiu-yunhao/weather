@@ -69,6 +69,13 @@ android {
         buildConfig = true
     }
 
+    lint {
+        // Work around a Lifecycle lint crash with Kotlin 2.0.x / AGP 8.7.x:
+        // androidx.lifecycle.lint.NonNullableMutableLiveDataDetector throws
+        // IncompatibleClassChangeError during analysis.
+        disable += "NullSafeMutableLiveData"
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

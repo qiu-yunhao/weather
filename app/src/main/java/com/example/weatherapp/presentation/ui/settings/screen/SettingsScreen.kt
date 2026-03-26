@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -51,6 +52,7 @@ import com.example.weatherapp.R
 import com.example.weatherapp.presentation.localization.AppLanguage
 import com.example.weatherapp.presentation.theme.ThemeStyle
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
+import com.example.weatherapp.presentation.ui.common.components.SeasonalBackground
 import com.example.weatherapp.presentation.ui.settings.viewmodel.SettingsUiState
 import com.example.weatherapp.presentation.ui.settings.viewmodel.SettingsViewModel
 
@@ -71,6 +73,7 @@ fun SettingsScreen(
             uiState = uiState,
             onDarkModeChange = viewModel::setDarkModeEnabled,
             onThemeStyleSelected = viewModel::setThemeStyle,
+            onDynamicThemeDecorationsChange = viewModel::setDynamicThemeDecorationsEnabled,
             onTemperatureUnitChange = viewModel::setTemperatureUnit,
             onNotificationsChange = viewModel::setNotificationsEnabled,
             onAutoRefreshChange = viewModel::setAutoRefreshEnabled,
@@ -121,144 +124,147 @@ private fun SettingsContent(
     uiState: SettingsUiState,
     onDarkModeChange: (Boolean) -> Unit,
     onThemeStyleSelected: (ThemeStyle) -> Unit,
+    onDynamicThemeDecorationsChange: (Boolean) -> Unit,
     onTemperatureUnitChange: (Boolean) -> Unit,
     onNotificationsChange: (Boolean) -> Unit,
     onAutoRefreshChange: (Boolean) -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val background = Brush.verticalGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.68f),
-            MaterialTheme.colorScheme.background,
-            MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.28f)
-        )
-    )
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(32.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.62f),
-            tonalElevation = 0.dp
+    SeasonalBackground(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(22.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(32.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.62f),
+                tonalElevation = 0.dp
             ) {
-                Text(
-                    text = stringResource(R.string.settings_hero_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.settings_hero_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AmbientBadge(
-                        label = if (uiState.celsiusEnabled) {
-                            stringResource(R.string.language_badge_celsius)
-                        } else {
-                            stringResource(R.string.language_badge_fahrenheit)
-                        }
+                Column(
+                    modifier = Modifier.padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_hero_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    AmbientBadge(
-                        label = if (uiState.language == AppLanguage.Chinese) {
-                            stringResource(R.string.language_option_zh)
-                        } else {
-                            stringResource(R.string.language_option_en)
-                        }
+                    Text(
+                        text = stringResource(R.string.settings_hero_description),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AmbientBadge(
+                            label = if (uiState.celsiusEnabled) {
+                                stringResource(R.string.language_badge_celsius)
+                            } else {
+                                stringResource(R.string.language_badge_fahrenheit)
+                            }
+                        )
+                        AmbientBadge(
+                            label = if (uiState.language == AppLanguage.Chinese) {
+                                stringResource(R.string.language_option_zh)
+                            } else {
+                                stringResource(R.string.language_option_en)
+                            }
+                        )
+                    }
                 }
             }
-        }
 
-        LanguageSettingCard(
-            selectedLanguage = uiState.language,
-            onLanguageSelected = onLanguageSelected
-        )
+            LanguageSettingCard(
+                selectedLanguage = uiState.language,
+                onLanguageSelected = onLanguageSelected
+            )
 
-        ThemeSettingCard(
-            selectedThemeStyle = uiState.themeStyle,
-            onThemeStyleSelected = onThemeStyleSelected
-        )
+            ThemeSettingCard(
+                selectedThemeStyle = uiState.themeStyle,
+                onThemeStyleSelected = onThemeStyleSelected
+            )
 
-        RelaxedSettingCard(
-            title = stringResource(R.string.settings_dark_mode_title),
-            description = stringResource(R.string.settings_dark_mode_description),
-            icon = Icons.Filled.DarkMode,
-            accent = MaterialTheme.colorScheme.primary,
-            checked = uiState.darkModeEnabled,
-            onCheckedChange = onDarkModeChange
-        )
-        RelaxedSettingCard(
-            title = stringResource(R.string.settings_temperature_unit_title),
-            description = if (uiState.celsiusEnabled) {
-                stringResource(R.string.settings_temperature_unit_celsius)
-            } else {
-                stringResource(R.string.settings_temperature_unit_fahrenheit)
-            },
-            icon = Icons.Filled.Thermostat,
-            accent = MaterialTheme.colorScheme.tertiary,
-            checked = uiState.celsiusEnabled,
-            onCheckedChange = onTemperatureUnitChange
-        )
-        RelaxedSettingCard(
-            title = stringResource(R.string.settings_notifications_title),
-            description = stringResource(R.string.settings_notifications_description),
-            icon = Icons.Filled.Notifications,
-            accent = MaterialTheme.colorScheme.secondary,
-            checked = uiState.notificationsEnabled,
-            onCheckedChange = onNotificationsChange
-        )
-        RelaxedSettingCard(
-            title = stringResource(R.string.settings_auto_refresh_title),
-            description = stringResource(R.string.settings_auto_refresh_description),
-            icon = Icons.Filled.Refresh,
-            accent = MaterialTheme.colorScheme.primary,
-            checked = uiState.autoRefreshEnabled,
-            onCheckedChange = onAutoRefreshChange
-        )
+            RelaxedSettingCard(
+                title = stringResource(R.string.settings_dynamic_theme_title),
+                description = stringResource(R.string.settings_dynamic_theme_description),
+                icon = Icons.Filled.WbSunny,
+                accent = MaterialTheme.colorScheme.tertiary,
+                checked = uiState.dynamicThemeDecorationsEnabled,
+                onCheckedChange = onDynamicThemeDecorationsChange
+            )
 
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f),
-            tonalElevation = 0.dp
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            RelaxedSettingCard(
+                title = stringResource(R.string.settings_dark_mode_title),
+                description = stringResource(R.string.settings_dark_mode_description),
+                icon = Icons.Filled.DarkMode,
+                accent = MaterialTheme.colorScheme.primary,
+                checked = uiState.darkModeEnabled,
+                onCheckedChange = onDarkModeChange
+            )
+            RelaxedSettingCard(
+                title = stringResource(R.string.settings_temperature_unit_title),
+                description = if (uiState.celsiusEnabled) {
+                    stringResource(R.string.settings_temperature_unit_celsius)
+                } else {
+                    stringResource(R.string.settings_temperature_unit_fahrenheit)
+                },
+                icon = Icons.Filled.Thermostat,
+                accent = MaterialTheme.colorScheme.tertiary,
+                checked = uiState.celsiusEnabled,
+                onCheckedChange = onTemperatureUnitChange
+            )
+            RelaxedSettingCard(
+                title = stringResource(R.string.settings_notifications_title),
+                description = stringResource(R.string.settings_notifications_description),
+                icon = Icons.Filled.Notifications,
+                accent = MaterialTheme.colorScheme.secondary,
+                checked = uiState.notificationsEnabled,
+                onCheckedChange = onNotificationsChange
+            )
+            RelaxedSettingCard(
+                title = stringResource(R.string.settings_auto_refresh_title),
+                description = stringResource(R.string.settings_auto_refresh_description),
+                icon = Icons.Filled.Refresh,
+                accent = MaterialTheme.colorScheme.primary,
+                checked = uiState.autoRefreshEnabled,
+                onCheckedChange = onAutoRefreshChange
+            )
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.58f),
+                tonalElevation = 0.dp
             ) {
-                Text(
-                    text = stringResource(R.string.about_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.about_version),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.about_data_source),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.about_storage),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.about_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.about_version),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.about_data_source),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = stringResource(R.string.about_storage),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -320,6 +326,10 @@ private fun ThemeSettingCard(
                 }
             }
 
+            ThemePreviewPanel(
+                selectedThemeStyle = selectedThemeStyle
+            )
+
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -333,6 +343,127 @@ private fun ThemeSettingCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ThemePreviewPanel(
+    selectedThemeStyle: ThemeStyle
+) {
+    val previewBrush = when (selectedThemeStyle) {
+        ThemeStyle.Spring -> Brush.linearGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.surface,
+                MaterialTheme.colorScheme.tertiaryContainer
+            )
+        )
+
+        ThemeStyle.Summer -> Brush.linearGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.secondaryContainer,
+                MaterialTheme.colorScheme.surface
+            )
+        )
+
+        ThemeStyle.Autumn -> Brush.linearGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.tertiaryContainer,
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.surface
+            )
+        )
+
+        ThemeStyle.Winter -> Brush.linearGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.surface,
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.secondaryContainer
+            )
+        )
+
+        ThemeStyle.SeasonalAuto -> Brush.linearGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.secondaryContainer,
+                MaterialTheme.colorScheme.tertiaryContainer
+            )
+        )
+
+        ThemeStyle.Default -> Brush.linearGradient(
+            colors = listOf(
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.surface,
+                MaterialTheme.colorScheme.secondaryContainer
+            )
+        )
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.52f),
+        tonalElevation = 0.dp
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(118.dp)
+                .background(previewBrush)
+                .padding(16.dp)
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.align(Alignment.TopStart)
+            ) {
+                Text(
+                    text = themeStyleLabel(selectedThemeStyle),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = if (selectedThemeStyle == ThemeStyle.SeasonalAuto) {
+                        stringResource(R.string.settings_theme_style_auto)
+                    } else {
+                        stringResource(R.string.settings_theme_title)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Row(
+                modifier = Modifier.align(Alignment.BottomEnd),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PreviewDot(MaterialTheme.colorScheme.primary)
+                PreviewDot(MaterialTheme.colorScheme.secondary)
+                PreviewDot(MaterialTheme.colorScheme.tertiary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewDot(color: Color) {
+    Box(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(color.copy(alpha = 0.82f))
+            .padding(10.dp)
+    )
+}
+
+@Composable
+private fun themeStyleLabel(themeStyle: ThemeStyle): String {
+    return when (themeStyle) {
+        ThemeStyle.Default -> stringResource(R.string.settings_theme_style_default)
+        ThemeStyle.SeasonalAuto -> stringResource(R.string.settings_theme_style_auto)
+        ThemeStyle.Spring -> stringResource(R.string.settings_theme_style_spring)
+        ThemeStyle.Summer -> stringResource(R.string.settings_theme_style_summer)
+        ThemeStyle.Autumn -> stringResource(R.string.settings_theme_style_autumn)
+        ThemeStyle.Winter -> stringResource(R.string.settings_theme_style_winter)
     }
 }
 
@@ -530,6 +661,7 @@ private fun SettingsScreenPreview() {
                 uiState = SettingsUiState(),
                 onDarkModeChange = {},
                 onThemeStyleSelected = {},
+                onDynamicThemeDecorationsChange = {},
                 onTemperatureUnitChange = {},
                 onNotificationsChange = {},
                 onAutoRefreshChange = {},

@@ -33,7 +33,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +45,7 @@ import com.example.weatherapp.presentation.common.UiState
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
 import com.example.weatherapp.presentation.ui.common.components.ErrorScreen
 import com.example.weatherapp.presentation.ui.common.components.LoadingIndicator
+import com.example.weatherapp.presentation.ui.common.components.SeasonalBackground
 import com.example.weatherapp.presentation.ui.common.components.WeatherCard
 import com.example.weatherapp.presentation.ui.common.utils.DateFormatter
 import com.example.weatherapp.presentation.ui.common.utils.UnitConverter
@@ -58,13 +58,6 @@ fun CurrentWeatherScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val state by viewModel.state.collectAsState()
-    val background = Brush.verticalGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
-            MaterialTheme.colorScheme.background,
-            MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f)
-        )
-    )
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -76,8 +69,7 @@ fun CurrentWeatherScreen(
             uiState = uiState,
             isLoading = state.isLoading,
             onRefresh = viewModel::refreshWeather,
-            onNavigateToCitySearch = onNavigateToCitySearch,
-            background = background
+            onNavigateToCitySearch = onNavigateToCitySearch
         )
     }
 }
@@ -89,41 +81,40 @@ private fun CurrentWeatherPageContent(
     isLoading: Boolean,
     onRefresh: () -> Unit,
     onNavigateToCitySearch: () -> Unit,
-    background: Brush,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(background)
+    SeasonalBackground(
+        modifier = modifier.fillMaxSize()
     ) {
-        when (val currentState = uiState) {
-            is UiState.Loading -> LoadingIndicator()
-            is UiState.Success -> {
-                WeatherContent(
-                    cityName = cityName,
-                    weather = currentState.data,
+        Box(modifier = Modifier.fillMaxSize()) {
+            when (val currentState = uiState) {
+                is UiState.Loading -> LoadingIndicator()
+                is UiState.Success -> {
+                    WeatherContent(
+                        cityName = cityName,
+                        weather = currentState.data,
+                        modifier = Modifier.fillMaxSize(),
+                        onRefresh = onRefresh,
+                        onNavigateToCitySearch = onNavigateToCitySearch
+                    )
+                }
+
+                is UiState.Error -> {
+                    ErrorScreen(
+                        message = currentState.message,
+                        retryAction = currentState.retryAction,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+
+            if (isLoading) {
+                Box(
                     modifier = Modifier.fillMaxSize(),
-                    onRefresh = onRefresh,
-                    onNavigateToCitySearch = onNavigateToCitySearch
-                )
-            }
-
-            is UiState.Error -> {
-                ErrorScreen(
-                    message = currentState.message,
-                    retryAction = currentState.retryAction,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-        }
-
-        if (isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
             }
         }
     }
@@ -389,14 +380,7 @@ private fun WeatherContentPreview() {
             uiState = UiState.Success(previewCurrentWeather()),
             isLoading = false,
             onRefresh = {},
-            onNavigateToCitySearch = {},
-            background = Brush.verticalGradient(
-                colors = listOf(
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
-                    MaterialTheme.colorScheme.background,
-                    MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f)
-                )
-            )
+            onNavigateToCitySearch = {}
         )
     }
 }

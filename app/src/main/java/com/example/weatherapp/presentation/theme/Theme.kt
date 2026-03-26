@@ -19,8 +19,36 @@ data class NavBarColors(
     val indicatorColor: Color
 )
 
+data class ThemeMaterialTokens(
+    val navOutlineColor: Color,
+    val cardGradientStart: Color,
+    val cardGradientMiddle: Color,
+    val cardGradientEnd: Color,
+    val cardBorderColor: Color,
+    val chipColor: Color,
+    val chipEmphasisColor: Color,
+    val metricSurfaceColor: Color,
+    val cityCardContainerColor: Color,
+    val cityCardBorderColor: Color,
+    val stateContainerColor: Color,
+    val stateAccentColor: Color,
+    val loadingTrackColor: Color
+)
+
 val LocalNavBarColors = androidx.compose.runtime.staticCompositionLocalOf<NavBarColors> {
     error("No NavBarColors provided")
+}
+
+val LocalResolvedThemeStyle = androidx.compose.runtime.staticCompositionLocalOf<ThemeStyle> {
+    ThemeStyle.Default
+}
+
+val LocalDynamicThemeDecorationsEnabled = androidx.compose.runtime.staticCompositionLocalOf {
+    true
+}
+
+val LocalThemeMaterialTokens = androidx.compose.runtime.staticCompositionLocalOf<ThemeMaterialTokens> {
+    error("No ThemeMaterialTokens provided")
 }
 
 private val DefaultLightColors = lightColorScheme(
@@ -337,6 +365,7 @@ private val WinterDarkColors = darkColorScheme(
 fun WeatherAppTheme(
     themeMode: ThemeMode = ThemeMode.System,
     themeStyle: ThemeStyle = ThemeStyle.Default,
+    dynamicDecorationsEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val useDarkTheme = when (themeMode) {
@@ -347,8 +376,14 @@ fun WeatherAppTheme(
     val resolvedThemeStyle = themeStyle.resolveSeasonalStyle()
     val colors = colorSchemeFor(resolvedThemeStyle, useDarkTheme)
     val navBarColors = navBarColorsFor(colors, useDarkTheme)
+    val materialTokens = materialTokensFor(resolvedThemeStyle, colors, useDarkTheme)
 
-    CompositionLocalProvider(LocalNavBarColors provides navBarColors) {
+    CompositionLocalProvider(
+        LocalNavBarColors provides navBarColors,
+        LocalResolvedThemeStyle provides resolvedThemeStyle,
+        LocalDynamicThemeDecorationsEnabled provides dynamicDecorationsEnabled,
+        LocalThemeMaterialTokens provides materialTokens
+    ) {
         MaterialTheme(
             colorScheme = colors,
             typography = Typography,
@@ -391,4 +426,78 @@ private fun navBarColorsFor(colors: ColorScheme, useDarkTheme: Boolean): NavBarC
         unselectedTextColor = colors.onSurfaceVariant,
         indicatorColor = colors.primary.copy(alpha = indicatorAlpha)
     )
+}
+
+private fun materialTokensFor(
+    themeStyle: ThemeStyle,
+    colors: ColorScheme,
+    useDarkTheme: Boolean
+): ThemeMaterialTokens {
+    val defaultTokens = ThemeMaterialTokens(
+        navOutlineColor = colors.outlineVariant.copy(alpha = 0.45f),
+        cardGradientStart = colors.primaryContainer.copy(alpha = 0.95f),
+        cardGradientMiddle = colors.surface.copy(alpha = if (useDarkTheme) 0.88f else 0.90f),
+        cardGradientEnd = colors.tertiaryContainer.copy(alpha = 0.72f),
+        cardBorderColor = colors.onSurface.copy(alpha = 0.08f),
+        chipColor = colors.surface.copy(alpha = 0.34f),
+        chipEmphasisColor = colors.primary.copy(alpha = 0.12f),
+        metricSurfaceColor = colors.surface.copy(alpha = 0.46f),
+        cityCardContainerColor = colors.surface.copy(alpha = if (useDarkTheme) 0.82f else 0.74f),
+        cityCardBorderColor = colors.outlineVariant.copy(alpha = 0.36f),
+        stateContainerColor = colors.surface.copy(alpha = 0.58f),
+        stateAccentColor = colors.primary,
+        loadingTrackColor = colors.primary.copy(alpha = 0.18f)
+    )
+
+    return when (themeStyle) {
+        ThemeStyle.Spring -> defaultTokens.copy(
+            cardGradientStart = colors.primaryContainer.copy(alpha = 0.96f),
+            cardGradientMiddle = colors.surface.copy(alpha = 0.92f),
+            cardGradientEnd = colors.tertiaryContainer.copy(alpha = 0.78f),
+            chipEmphasisColor = colors.primary.copy(alpha = 0.16f),
+            metricSurfaceColor = colors.secondaryContainer.copy(alpha = 0.42f),
+            cityCardContainerColor = colors.surface.copy(alpha = if (useDarkTheme) 0.84f else 0.76f),
+            stateContainerColor = colors.surface.copy(alpha = 0.62f),
+            stateAccentColor = colors.tertiary
+        )
+
+        ThemeStyle.Summer -> defaultTokens.copy(
+            navOutlineColor = colors.primary.copy(alpha = 0.24f),
+            cardGradientStart = colors.primaryContainer.copy(alpha = 0.98f),
+            cardGradientMiddle = colors.surface.copy(alpha = 0.88f),
+            cardGradientEnd = colors.secondaryContainer.copy(alpha = 0.76f),
+            chipEmphasisColor = colors.tertiary.copy(alpha = 0.20f),
+            metricSurfaceColor = colors.primaryContainer.copy(alpha = 0.34f),
+            cityCardContainerColor = colors.surface.copy(alpha = if (useDarkTheme) 0.80f else 0.72f),
+            stateAccentColor = colors.tertiary,
+            loadingTrackColor = colors.secondary.copy(alpha = 0.22f)
+        )
+
+        ThemeStyle.Autumn -> defaultTokens.copy(
+            navOutlineColor = colors.tertiary.copy(alpha = 0.24f),
+            cardGradientStart = colors.primaryContainer.copy(alpha = 0.96f),
+            cardGradientMiddle = colors.surface.copy(alpha = 0.90f),
+            cardGradientEnd = colors.tertiaryContainer.copy(alpha = 0.82f),
+            chipEmphasisColor = colors.tertiary.copy(alpha = 0.18f),
+            metricSurfaceColor = colors.tertiaryContainer.copy(alpha = 0.34f),
+            cityCardContainerColor = colors.surface.copy(alpha = if (useDarkTheme) 0.84f else 0.76f),
+            stateAccentColor = colors.primary
+        )
+
+        ThemeStyle.Winter -> defaultTokens.copy(
+            navOutlineColor = colors.secondary.copy(alpha = 0.22f),
+            cardGradientStart = colors.primaryContainer.copy(alpha = 0.90f),
+            cardGradientMiddle = colors.surface.copy(alpha = 0.94f),
+            cardGradientEnd = colors.secondaryContainer.copy(alpha = 0.66f),
+            chipColor = colors.surface.copy(alpha = 0.46f),
+            chipEmphasisColor = colors.tertiary.copy(alpha = 0.14f),
+            metricSurfaceColor = colors.surface.copy(alpha = 0.56f),
+            cityCardContainerColor = colors.surface.copy(alpha = if (useDarkTheme) 0.86f else 0.82f),
+            stateContainerColor = colors.surface.copy(alpha = 0.70f),
+            stateAccentColor = colors.primary,
+            loadingTrackColor = colors.primary.copy(alpha = 0.24f)
+        )
+
+        else -> defaultTokens
+    }
 }

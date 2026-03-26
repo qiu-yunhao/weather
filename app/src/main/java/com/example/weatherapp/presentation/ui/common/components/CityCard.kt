@@ -1,5 +1,6 @@
 package com.example.weatherapp.presentation.ui.common.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +31,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.weatherapp.R
+import com.example.weatherapp.presentation.theme.LocalThemeMaterialTokens
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
 import com.example.weatherapp.presentation.ui.common.utils.IconMapper
 import com.example.weatherapp.presentation.ui.common.utils.UnitConverter
@@ -48,13 +51,21 @@ fun CityCard(
     modifier: Modifier = Modifier,
     temperatureUnit: UnitConverter.TemperatureUnit = UnitConverter.TemperatureUnit.Celsius
 ) {
+    val materialTokens = LocalThemeMaterialTokens.current
+    val cardShape = RoundedCornerShape(24.dp)
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .border(
+                width = 1.dp,
+                color = materialTokens.cityCardBorderColor,
+                shape = cardShape
+            ),
+        shape = cardShape,
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = materialTokens.cityCardContainerColor,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         onClick = onClick
@@ -139,13 +150,21 @@ fun CityCardPlaceholder(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val materialTokens = LocalThemeMaterialTokens.current
+    val cardShape = RoundedCornerShape(24.dp)
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .border(
+                width = 1.dp,
+                color = materialTokens.cityCardBorderColor,
+                shape = cardShape
+            ),
+        shape = cardShape,
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = materialTokens.cityCardContainerColor,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
         onClick = onClick

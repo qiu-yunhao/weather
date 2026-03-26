@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,7 +45,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.weatherapp.R
 import com.example.weatherapp.domain.model.City
 import com.example.weatherapp.presentation.common.UiState
+import com.example.weatherapp.presentation.theme.LocalThemeMaterialTokens
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
+import com.example.weatherapp.presentation.ui.common.components.SeasonalBackground
 import com.example.weatherapp.presentation.ui.city.viewmodel.CitySearchViewModel
 
 @Composable
@@ -87,6 +90,7 @@ fun CitySearchScreen(
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Surface(
@@ -141,68 +145,70 @@ private fun CitySearchPageContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier.fillMaxSize()
-    ) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            placeholder = { Text(stringResource(R.string.search_city_placeholder)) },
-            leadingIcon = {
-                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search))
-            },
-            trailingIcon = {
-                if (isSearching) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                }
-            },
-            singleLine = true
-        )
+    SeasonalBackground(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                placeholder = { Text(stringResource(R.string.search_city_placeholder)) },
+                leadingIcon = {
+                    Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search))
+                },
+                trailingIcon = {
+                    if (isSearching) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    }
+                },
+                singleLine = true
+            )
 
-        when (val currentState = uiState) {
-            is UiState.Loading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-
-            is UiState.Success -> {
-                if (currentState.data.isEmpty() && query.isNotBlank()) {
-                    EmptySearchResults(query, Modifier.fillMaxSize())
-                } else {
-                    SearchResultsList(
-                        cities = currentState.data,
-                        addedCities = addedCities,
-                        onAddCity = onAddCity,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-            }
-
-            is UiState.Error -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+            when (val currentState = uiState) {
+                is UiState.Loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = currentState.message,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(16.dp)
+                        CircularProgressIndicator()
+                    }
+                }
+
+                is UiState.Success -> {
+                    if (currentState.data.isEmpty() && query.isNotBlank()) {
+                        EmptySearchResults(query, Modifier.fillMaxSize())
+                    } else {
+                        SearchResultsList(
+                            cities = currentState.data,
+                            addedCities = addedCities,
+                            onAddCity = onAddCity,
+                            modifier = Modifier.fillMaxSize()
                         )
-                        TextButton(onClick = currentState.retryAction ?: onRetry) {
-                            Text(stringResource(R.string.retry))
+                    }
+                }
+
+                is UiState.Error -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = currentState.message,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                            TextButton(onClick = currentState.retryAction ?: onRetry) {
+                                Text(stringResource(R.string.retry))
+                            }
                         }
                     }
                 }
@@ -257,6 +263,7 @@ fun EmptySearchResults(
     query: String,
     modifier: Modifier = Modifier
 ) {
+    val materialTokens = LocalThemeMaterialTokens.current
     Box(
         modifier = modifier,
         contentAlignment = Alignment.Center
@@ -265,25 +272,37 @@ fun EmptySearchResults(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                imageVector = Icons.Filled.Search,
-                contentDescription = stringResource(R.string.search_no_results_title),
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
-            Text(
-                text = stringResource(R.string.search_no_results_title),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(top = 16.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-            )
-            Text(
-                text = stringResource(R.string.search_no_results_description, query),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 8.dp),
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
+            Surface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                color = materialTokens.stateContainerColor,
+                tonalElevation = 0.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 30.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = stringResource(R.string.search_no_results_title),
+                        modifier = Modifier.size(64.dp),
+                        tint = materialTokens.stateAccentColor.copy(alpha = 0.86f)
+                    )
+                    Text(
+                        text = stringResource(R.string.search_no_results_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.padding(top = 16.dp),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.search_no_results_description, query),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp),
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+                    )
+                }
+            }
         }
     }
 }
@@ -293,6 +312,7 @@ fun EmptySearchResults(
 private fun EmptySearchResultsPreview() {
     WeatherAppTheme {
         Scaffold(
+            containerColor = Color.Transparent,
             topBar = {
                 Surface(
                     modifier = Modifier

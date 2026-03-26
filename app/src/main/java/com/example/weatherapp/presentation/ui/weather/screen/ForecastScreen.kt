@@ -66,6 +66,7 @@ import com.example.weatherapp.presentation.common.UiState
 import com.example.weatherapp.presentation.theme.WeatherAppTheme
 import com.example.weatherapp.presentation.ui.common.components.ErrorScreen
 import com.example.weatherapp.presentation.ui.common.components.LoadingIndicator
+import com.example.weatherapp.presentation.ui.common.components.SeasonalBackground
 import com.example.weatherapp.presentation.ui.common.utils.DateFormatter
 import com.example.weatherapp.presentation.ui.common.utils.UnitConverter
 import com.example.weatherapp.presentation.ui.weather.viewmodel.ForecastViewModel
@@ -84,13 +85,6 @@ fun ForecastScreen(
         stringResource(R.string.forecast_tab_air),
         stringResource(R.string.forecast_tab_life)
     )
-    val background = Brush.verticalGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-            MaterialTheme.colorScheme.background,
-            MaterialTheme.colorScheme.surface
-        )
-    )
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -107,8 +101,7 @@ fun ForecastScreen(
             lifeIndices = state.lifeIndices,
             isLoading = state.isLoading,
             onNavigateBack = onNavigateBack,
-            onRefresh = viewModel::refreshData,
-            background = background
+            onRefresh = viewModel::refreshData
         )
     }
 }
@@ -125,7 +118,6 @@ private fun ForecastPageContent(
     isLoading: Boolean,
     onNavigateBack: () -> Unit,
     onRefresh: () -> Unit,
-    background: Brush,
     modifier: Modifier = Modifier
 ) {
     val tabTitles = listOf(
@@ -134,62 +126,64 @@ private fun ForecastPageContent(
         stringResource(R.string.forecast_tab_air),
         stringResource(R.string.forecast_tab_life)
     )
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(background)
+    SeasonalBackground(
+        modifier = modifier.fillMaxSize()
     ) {
-        ForecastHero(
-            cityName = cityName,
-            selectedTab = tabTitles[selectedTabIndex],
-            onNavigateBack = onNavigateBack,
-            onRefresh = onRefresh
-        )
-
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.52f),
-            tonalElevation = 0.dp
+        Column(
+            modifier = Modifier.fillMaxSize()
         ) {
-            TabRow(
-                selectedTabIndex = selectedTabIndex,
-                containerColor = Color.Transparent,
-                divider = {},
-                indicator = {}
+            ForecastHero(
+                cityName = cityName,
+                selectedTab = tabTitles[selectedTabIndex],
+                onNavigateBack = onNavigateBack,
+                onRefresh = onRefresh
+            )
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.52f),
+                tonalElevation = 0.dp
             ) {
-                tabTitles.forEachIndexed { index, title ->
-                    val selected = selectedTabIndex == index
-                    Tab(
-                        selected = selected,
-                        onClick = { onTabSelected(index) },
-                        text = {
-                            Text(
-                                text = title,
-                                color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-                            )
-                        },
-                        selectedContentColor = MaterialTheme.colorScheme.onSurface,
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                TabRow(
+                    selectedTabIndex = selectedTabIndex,
+                    containerColor = Color.Transparent,
+                    divider = {},
+                    indicator = {}
+                ) {
+                    tabTitles.forEachIndexed { index, title ->
+                        val selected = selectedTabIndex == index
+                        Tab(
+                            selected = selected,
+                            onClick = { onTabSelected(index) },
+                            text = {
+                                Text(
+                                    text = title,
+                                    color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                                )
+                            },
+                            selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
-        }
 
-        Box(modifier = Modifier.fillMaxSize()) {
-            when (selectedTabIndex) {
-                0 -> DailyForecastTab(dailyForecast, Modifier.fillMaxSize())
-                1 -> HourlyForecastTab(hourlyForecast, Modifier.fillMaxSize())
-                2 -> AirQualityTab(airQuality, Modifier.fillMaxSize())
-                else -> LifeIndicesTab(lifeIndices, Modifier.fillMaxSize())
-            }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (selectedTabIndex) {
+                    0 -> DailyForecastTab(dailyForecast, Modifier.fillMaxSize())
+                    1 -> HourlyForecastTab(hourlyForecast, Modifier.fillMaxSize())
+                    2 -> AirQualityTab(airQuality, Modifier.fillMaxSize())
+                    else -> LifeIndicesTab(lifeIndices, Modifier.fillMaxSize())
+                }
 
-            if (isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                if (isLoading) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
                 }
             }
         }
@@ -1008,14 +1002,7 @@ private fun ForecastScreenPreview() {
             lifeIndices = UiState.Success(previewLifeIndices()),
             isLoading = false,
             onNavigateBack = {},
-            onRefresh = {},
-            background = Brush.verticalGradient(
-                colors = listOf(
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                    MaterialTheme.colorScheme.background,
-                    MaterialTheme.colorScheme.surface
-                )
-            )
+            onRefresh = {}
         )
     }
 }

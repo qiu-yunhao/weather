@@ -27,6 +27,8 @@
     <string name="settings_theme_style_summer">Summer</string>
     <string name="settings_theme_style_autumn">Autumn</string>
     <string name="settings_theme_style_winter">Winter</string>
+    <string name="settings_dynamic_theme_title">Dynamic ornaments</string>
+    <string name="settings_dynamic_theme_description">Keep seasonal petals, waves, leaves, and snow in a slow moving layer behind the forecast.</string>
     <string name="settings_dark_mode_title">Night appearance</string>
     <string name="settings_dark_mode_description">Shift the app into a dimmer atmosphere for late-evening checks.</string>
     <string name="settings_temperature_unit_title">Temperature unit</string>
